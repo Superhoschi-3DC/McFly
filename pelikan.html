@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b1f3a">
   <title>Pelikan — Superhoschi@3DC</title>
   <meta name="description" content="Pelikan, 33 HTML-Dateien. Prompt: animated svg of a pelican riding a bicycle in a single html file.">
-  <link rel="stylesheet" href="site.css?v=18">
+  <link rel="stylesheet" href="site.css?v=19">
 </head>
 <body class="pelikan-page">
   <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -58,6 +58,7 @@
             <option value='release' selected>Veröffentlichungsdatum</option>
           </select>
         </label>
+        <button type='button' class='pelikan-filter-reset' id='pelikan-filter-reset'>Reset</button>
       </div>
       <div id='pelikan-board' class='pelikan-board'>
 
@@ -65,44 +66,6 @@
               <h2 class='pelikan-vendor-title'>Alle Modelle</h2>
               <div class='pelikan-vendor-break' aria-hidden='true'></div>
               <div class='pelikan-row'>
-      <article class='pelikan-item'
-        data-manufacturer='Alibaba'
-        data-modell='chat-1.0'
-        data-modell-label='Qwen 4.0 - High Thinking - Local'
-        data-origin='local'
-        data-title='Qwen 4.0 - High Thinking - Local'
-        data-mtime='1796470053.351557'
-        data-strength='28'
-        data-version='0'
-        data-release='1796256000.0'
-        data-row-slot='4'>
-        <header class='pelikan-item-head'>
-          <div class='pelikan-item-titles'>
-            <div class='pelikan-item-title-row'>
-              <h3 class='pelikan-item-title'>Qwen 4.0 - High Thinking - Local</h3>
-              <div class='pelikan-item-meta'>
-                <span class='pelikan-item-release'>12/2026</span>
-                <span class='pelikan-item-runtime' title='Gemessene Laufzeit'>3:31 min</span>
-              </div>
-            </div>
-            <p class='pelikan-item-params'>t 1.0 · ctx 64k · Q4E · 35B</p>
-          </div>
-          <button type='button' class='button pelikan-fullscreen'
-            data-fs='pelikan/files/Pelican%20-%20Alibaba%20-%20Qwen4-35b-a3b-t1.0-ctx64k-oQ4e-oMLX-MTP-thinking-high.html'>Vollbild</button>
-        </header>
-        <div class='pelikan-preview-wrap' data-fullscreen='pelikan/files/Pelican%20-%20Alibaba%20-%20Qwen4-35b-a3b-t1.0-ctx64k-oQ4e-oMLX-MTP-thinking-high.html'
-          data-preview-src='pelikan/files/Pelican%20-%20Alibaba%20-%20Qwen4-35b-a3b-t1.0-ctx64k-oQ4e-oMLX-MTP-thinking-high.html'
-          data-stage-only='0'
-          data-frame-only='0'
-          data-scene-root='0' style='background:#2b3a4a' tabindex='0' role='button'
-          aria-label='Vollbild öffnen'>
-          <img class='pelikan-thumb' src='pelikan/thumbs/Pelican%20-%20Alibaba%20-%20Qwen4-35b-a3b-t1.0-ctx64k-oQ4e-oMLX-MTP-thinking-high.html.jpg' style='background:#2b3a4a'
-            alt='Vorschau Qwen 4.0 - High Thinking - Local' loading='eager' decoding='async' width='420' height='280'>
-          <div class='pelikan-live-slot' aria-hidden='true'></div>
-        </div>
-      </article>
-    
-
       <article class='pelikan-item'
         data-manufacturer='Alibaba'
         data-modell='chat-0.7'
@@ -113,6 +76,8 @@
         data-strength='28'
         data-version='0'
         data-release='1796256000.0'
+        data-model-group='local:qwen 4.0'
+        data-thinking='0'
         data-row-slot='4'>
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -144,6 +109,46 @@
       <article class='pelikan-item'
         data-manufacturer='Alibaba'
         data-modell='chat-1.0'
+        data-modell-label='Qwen 4.0 - High Thinking - Local'
+        data-origin='local'
+        data-title='Qwen 4.0 - High Thinking - Local'
+        data-mtime='1796470053.351557'
+        data-strength='28'
+        data-version='0'
+        data-release='1796256000.0'
+        data-model-group='local:qwen 4.0'
+        data-thinking='2'
+        data-row-slot='4'>
+        <header class='pelikan-item-head'>
+          <div class='pelikan-item-titles'>
+            <div class='pelikan-item-title-row'>
+              <h3 class='pelikan-item-title'>Qwen 4.0 - High Thinking - Local</h3>
+              <div class='pelikan-item-meta'>
+                <span class='pelikan-item-release'>12/2026</span>
+                <span class='pelikan-item-runtime' title='Gemessene Laufzeit'>3:31 min</span>
+              </div>
+            </div>
+            <p class='pelikan-item-params'>t 1.0 · ctx 64k · Q4E · 35B</p>
+          </div>
+          <button type='button' class='button pelikan-fullscreen'
+            data-fs='pelikan/files/Pelican%20-%20Alibaba%20-%20Qwen4-35b-a3b-t1.0-ctx64k-oQ4e-oMLX-MTP-thinking-high.html'>Vollbild</button>
+        </header>
+        <div class='pelikan-preview-wrap' data-fullscreen='pelikan/files/Pelican%20-%20Alibaba%20-%20Qwen4-35b-a3b-t1.0-ctx64k-oQ4e-oMLX-MTP-thinking-high.html'
+          data-preview-src='pelikan/files/Pelican%20-%20Alibaba%20-%20Qwen4-35b-a3b-t1.0-ctx64k-oQ4e-oMLX-MTP-thinking-high.html'
+          data-stage-only='0'
+          data-frame-only='0'
+          data-scene-root='0' style='background:#2b3a4a' tabindex='0' role='button'
+          aria-label='Vollbild öffnen'>
+          <img class='pelikan-thumb' src='pelikan/thumbs/Pelican%20-%20Alibaba%20-%20Qwen4-35b-a3b-t1.0-ctx64k-oQ4e-oMLX-MTP-thinking-high.html.jpg' style='background:#2b3a4a'
+            alt='Vorschau Qwen 4.0 - High Thinking - Local' loading='eager' decoding='async' width='420' height='280'>
+          <div class='pelikan-live-slot' aria-hidden='true'></div>
+        </div>
+      </article>
+    
+
+      <article class='pelikan-item'
+        data-manufacturer='Alibaba'
+        data-modell='chat-1.0'
         data-modell-label='Qwen 4.0 - Xhigh Thinking - Local'
         data-origin='local'
         data-title='Qwen 4.0 - Xhigh Thinking - Local'
@@ -151,6 +156,8 @@
         data-strength='28'
         data-version='0'
         data-release='1796256000.0'
+        data-model-group='local:qwen 4.0'
+        data-thinking='4'
         data-row-slot='4'>
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -189,6 +196,8 @@
         data-strength='24'
         data-version='4'
         data-release='1794960000.0'
+        data-model-group='cloud:gemini 4 neon'
+        data-thinking='2'
         data-row-slot='4'>
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -219,44 +228,6 @@
 
       <article class='pelikan-item'
         data-manufacturer='OpenAI'
-        data-modell='gpt-6.2-sol'
-        data-modell-label='GPT 6.2 Sol - High Thinking - Chat'
-        data-origin='cloud'
-        data-title='GPT 6.2 Sol - High Thinking - Chat'
-        data-mtime='1795442682.079312'
-        data-strength='38'
-        data-version='6.2'
-        data-release='1794873600.0'
-        data-row-slot='5'>
-        <header class='pelikan-item-head'>
-          <div class='pelikan-item-titles'>
-            <div class='pelikan-item-title-row'>
-              <h3 class='pelikan-item-title'>GPT 6.2 Sol - High Thinking - Chat</h3>
-              <div class='pelikan-item-meta'>
-                <span class='pelikan-item-release'>11/2026</span>
-                
-              </div>
-            </div>
-            
-          </div>
-          <button type='button' class='button pelikan-fullscreen'
-            data-fs='pelikan/files/Pelican%20-%20OpenAI%20-%20GPT%206.2%20Sol%20high%20Codex.html'>Vollbild</button>
-        </header>
-        <div class='pelikan-preview-wrap' data-fullscreen='pelikan/files/Pelican%20-%20OpenAI%20-%20GPT%206.2%20Sol%20high%20Codex.html'
-          data-preview-src='pelikan/files/Pelican%20-%20OpenAI%20-%20GPT%206.2%20Sol%20high%20Codex.html'
-          data-stage-only='0'
-          data-frame-only='0'
-          data-scene-root='0' style='background:var(--paper)' tabindex='0' role='button'
-          aria-label='Vollbild öffnen'>
-          <img class='pelikan-thumb' src='pelikan/thumbs/Pelican%20-%20OpenAI%20-%20GPT%206.2%20Sol%20high%20Codex.html.jpg' style='background:var(--paper)'
-            alt='Vorschau GPT 6.2 Sol - High Thinking - Chat' loading='eager' decoding='async' width='420' height='280'>
-          <div class='pelikan-live-slot' aria-hidden='true'></div>
-        </div>
-      </article>
-    
-
-      <article class='pelikan-item'
-        data-manufacturer='OpenAI'
         data-modell='gpt-6.2-astra'
         data-modell-label='GPT 6.2 Astra - High Thinking - Chat'
         data-origin='cloud'
@@ -265,6 +236,8 @@
         data-strength='50'
         data-version='6.2'
         data-release='1794873600.0'
+        data-model-group='cloud:gpt 6.2 astra'
+        data-thinking='2'
         data-row-slot='6'>
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -294,6 +267,46 @@
     
 
       <article class='pelikan-item'
+        data-manufacturer='OpenAI'
+        data-modell='gpt-6.2-sol'
+        data-modell-label='GPT 6.2 Sol - High Thinking - Chat'
+        data-origin='cloud'
+        data-title='GPT 6.2 Sol - High Thinking - Chat'
+        data-mtime='1795442682.079312'
+        data-strength='38'
+        data-version='6.2'
+        data-release='1794873600.0'
+        data-model-group='cloud:gpt 6.2 sol'
+        data-thinking='2'
+        data-row-slot='5'>
+        <header class='pelikan-item-head'>
+          <div class='pelikan-item-titles'>
+            <div class='pelikan-item-title-row'>
+              <h3 class='pelikan-item-title'>GPT 6.2 Sol - High Thinking - Chat</h3>
+              <div class='pelikan-item-meta'>
+                <span class='pelikan-item-release'>11/2026</span>
+                
+              </div>
+            </div>
+            
+          </div>
+          <button type='button' class='button pelikan-fullscreen'
+            data-fs='pelikan/files/Pelican%20-%20OpenAI%20-%20GPT%206.2%20Sol%20high%20Codex.html'>Vollbild</button>
+        </header>
+        <div class='pelikan-preview-wrap' data-fullscreen='pelikan/files/Pelican%20-%20OpenAI%20-%20GPT%206.2%20Sol%20high%20Codex.html'
+          data-preview-src='pelikan/files/Pelican%20-%20OpenAI%20-%20GPT%206.2%20Sol%20high%20Codex.html'
+          data-stage-only='0'
+          data-frame-only='0'
+          data-scene-root='0' style='background:var(--paper)' tabindex='0' role='button'
+          aria-label='Vollbild öffnen'>
+          <img class='pelikan-thumb' src='pelikan/thumbs/Pelican%20-%20OpenAI%20-%20GPT%206.2%20Sol%20high%20Codex.html.jpg' style='background:var(--paper)'
+            alt='Vorschau GPT 6.2 Sol - High Thinking - Chat' loading='eager' decoding='async' width='420' height='280'>
+          <div class='pelikan-live-slot' aria-hidden='true'></div>
+        </div>
+      </article>
+    
+
+      <article class='pelikan-item'
         data-manufacturer='Alibaba'
         data-modell='qwen4.0'
         data-modell-label='Qwen 4.0 - Max Thinking - Chat'
@@ -303,6 +316,8 @@
         data-strength='32'
         data-version='4'
         data-release='1794787200.0'
+        data-model-group='cloud:qwen 4.0'
+        data-thinking='3'
         data-row-slot='4'>
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -341,6 +356,8 @@
         data-strength='24'
         data-version='4'
         data-release='1794268800.0'
+        data-model-group='cloud:gemini 4 carbon'
+        data-thinking='2'
         data-row-slot='5'>
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -379,6 +396,8 @@
         data-strength='22'
         data-version='6.1'
         data-release='1792972800.0'
+        data-model-group='cloud:gpt 6.1 terra'
+        data-thinking='2'
         data-row-slot='1'>
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -417,6 +436,8 @@
         data-strength='50'
         data-version='3.5'
         data-release='1792022400.0'
+        data-model-group='local:nemotron 3.5 bolt'
+        data-thinking='0'
         >
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -455,6 +476,8 @@
         data-strength='24'
         data-version='4'
         data-release='1791849600.0'
+        data-model-group='cloud:gemini 4 argon'
+        data-thinking='2'
         data-row-slot='3'>
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -493,6 +516,8 @@
         data-strength='10'
         data-version='5.5'
         data-release='1791331200.0'
+        data-model-group='cloud:haiku 5.5'
+        data-thinking='2'
         data-row-slot='0'>
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -531,6 +556,8 @@
         data-strength='38'
         data-version='6.1'
         data-release='1790640000.0'
+        data-model-group='cloud:gpt 6.1 sol'
+        data-thinking='2'
         data-row-slot='2'>
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -569,6 +596,8 @@
         data-strength='25'
         data-version='5.5'
         data-release='1790553600.0'
+        data-model-group='cloud:sonnet 5.5'
+        data-thinking='2'
         data-row-slot='1'>
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -607,6 +636,8 @@
         data-strength='10'
         data-version='6'
         data-release='1790035200.0'
+        data-model-group='cloud:gpt 6.0 luna'
+        data-thinking='2'
         data-row-slot='0'>
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -645,6 +676,8 @@
         data-strength='40'
         data-version='5.5'
         data-release='1790035200.0'
+        data-model-group='cloud:opus 5.5'
+        data-thinking='2'
         data-row-slot='2'>
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -683,6 +716,8 @@
         data-strength='32'
         data-version='4.7'
         data-release='1789948800.0'
+        data-model-group='cloud:grok 4.7'
+        data-thinking='2'
         >
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -721,6 +756,8 @@
         data-strength='50'
         data-version='6.1'
         data-release='1788393600.0'
+        data-model-group='cloud:gpt 6.1 astra'
+        data-thinking='2'
         data-row-slot='3'>
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -759,6 +796,8 @@
         data-strength='30'
         data-version='1'
         data-release='1788393600.0'
+        data-model-group='local:k2 horizon'
+        data-thinking='0'
         >
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -797,6 +836,8 @@
         data-strength='12'
         data-version='3.8'
         data-release='1788307200.0'
+        data-model-group='cloud:gemini 3.8 flash'
+        data-thinking='2'
         data-row-slot='2'>
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -835,6 +876,8 @@
         data-strength='18'
         data-version='3.8'
         data-release='1786665600.0'
+        data-model-group='local:qwen 3.8'
+        data-thinking='0'
         data-row-slot='2'>
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -873,6 +916,8 @@
         data-strength='22'
         data-version='3.8'
         data-release='1786579200.0'
+        data-model-group='cloud:qwen 3.8'
+        data-thinking='3'
         data-row-slot='3'>
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -911,6 +956,8 @@
         data-strength='32'
         data-version='4.6'
         data-release='1786492800.0'
+        data-model-group='cloud:grok 4.6'
+        data-thinking='2'
         >
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -949,6 +996,8 @@
         data-strength='16'
         data-version='3.7'
         data-release='1780272000.0'
+        data-model-group='cloud:qwen 3.7'
+        data-thinking='1'
         data-row-slot='1'>
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -987,6 +1036,8 @@
         data-strength='18'
         data-version='2.5'
         data-release='1779062400.0'
+        data-model-group='cloud:composer 2.5'
+        data-thinking='0'
         >
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -1025,6 +1076,8 @@
         data-strength='10'
         data-version='3.6'
         data-release='1776384000.0'
+        data-model-group='local:qwen 3.6'
+        data-thinking='0'
         data-row-slot='0'>
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -1063,6 +1116,8 @@
         data-strength='12'
         data-version='4'
         data-release='1774915200.0'
+        data-model-group='local:gemma 4 26b'
+        data-thinking='0'
         data-row-slot='0'>
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -1101,6 +1156,8 @@
         data-strength='26'
         data-version='4'
         data-release='1774915200.0'
+        data-model-group='local:gemma 4 31b'
+        data-thinking='0'
         data-row-slot='1'>
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -1139,6 +1196,8 @@
         data-strength='12'
         data-version='4.7'
         data-release='1768780800.0'
+        data-model-group='local:glm 4.7 flash'
+        data-thinking='0'
         >
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -1177,6 +1236,8 @@
         data-strength='14'
         data-version='3'
         data-release='1765756800.0'
+        data-model-group='local:nemotron 3 nano'
+        data-thinking='0'
         >
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -1215,6 +1276,8 @@
         data-strength='50'
         data-version='3'
         data-release='1765238400.0'
+        data-model-group='local:devstral small 2'
+        data-thinking='0'
         >
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -1253,6 +1316,8 @@
         data-strength='50'
         data-version='0'
         data-release='1754352000.0'
+        data-model-group='local:gpt-oss 20b'
+        data-thinking='50'
         data-row-slot='-1'>
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -1291,6 +1356,8 @@
         data-strength='50'
         data-version='0'
         data-release='1750377600.0'
+        data-model-group='local:mistral small 3.2'
+        data-thinking='50'
         >
         <header class='pelikan-item-head'>
           <div class='pelikan-item-titles'>
@@ -1331,7 +1398,7 @@
 
     </main>
   </div>
-  <script src="pelikan.js?v=12"></script>
+  <script src="pelikan.js?v=13"></script>
   <script src="site.js?v=11"></script>
   <script data-goatcounter="https://superhoschi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

@@ -802,6 +802,28 @@ body.pelikan-page .pelikan-toolbar select:focus-visible {
   outline-offset: 2px;
 }
 
+body.pelikan-page .pelikan-toolbar button.pelikan-filter-reset {
+  appearance: none;
+  align-self: flex-end;
+  min-height: 2.35rem;
+  min-width: 11rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  background: var(--card-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+body.pelikan-page .pelikan-toolbar button.pelikan-filter-reset:hover {
+  border-color: var(--accent);
+}
+
 body.pelikan-page .pelikan-board {
   min-width: 0;
 }

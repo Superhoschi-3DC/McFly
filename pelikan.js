@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', function(){
   const fModell = document.getElementById('pelikan-filter-modell');
   const fOrigin = document.getElementById('pelikan-filter-origin');
   const fSort = document.getElementById('pelikan-filter-sort');
+  const pelikanResetBtn = document.getElementById('pelikan-filter-reset');
   const PELIKAN_SORT_STORAGE_KEY = 'mcfly-pelikan-sort';
   function initPelikanSortSelect() {
     if (!fSort) return;
@@ -15,6 +16,11 @@ document.addEventListener('DOMContentLoaded', function(){
     fSort.value = 'release';
   }
   initPelikanSortSelect();
+  const pelikanAllItems = [...board.querySelectorAll('.pelikan-item')];
+  function detachPelikanSections() {
+    pelikanAllItems.forEach(item => board.appendChild(item));
+    board.querySelectorAll('.pelikan-vendor-section').forEach(s => s.remove());
+  }
   const fsRoot = document.getElementById('pelikan-fs');
   const fsFrame = document.getElementById('pelikan-fs-frame');
   const fsClose = document.getElementById('pelikan-fs-close');
@@ -504,6 +510,7 @@ document.addEventListener('DOMContentLoaded', function(){
       const da = Number(ra);
       const db = Number(rb);
       if (da !== db) return da - db;
+      return compareReleaseTiebreak(a, b);
     }
     const sa = Number(a.dataset.strength || '50');
     const sb = Number(b.dataset.strength || '50');
@@ -524,15 +531,28 @@ document.addEventListener('DOMContentLoaded', function(){
     return (a.dataset.title || '').localeCompare(b.dataset.title || '', 'de');
   }
 
+  function compareReleaseTiebreak(a, b) {
+    const ga = a.dataset.modelGroup || '';
+    const gb = b.dataset.modelGroup || '';
+    if (ga !== gb) return ga.localeCompare(gb, 'de');
+    const va = Number(a.dataset.version || '0');
+    const vb = Number(b.dataset.version || '0');
+    if (va !== vb) return va - vb;
+    const tha = Number(a.dataset.thinking || '0');
+    const thb = Number(b.dataset.thinking || '0');
+    if (tha !== thb) return tha - thb;
+    const ta = Number(a.dataset.mtime || '0');
+    const tb = Number(b.dataset.mtime || '0');
+    if (ta !== tb) return ta - tb;
+    return compareByName(a, b);
+  }
+
   function compareByRelease(a, b) {
     const miss = Number.NEGATIVE_INFINITY;
     const ra = a.dataset.release ? Number(a.dataset.release) : miss;
     const rb = b.dataset.release ? Number(b.dataset.release) : miss;
     if (ra !== rb) return rb - ra;
-    const ta = Number(a.dataset.mtime || '0');
-    const tb = Number(b.dataset.mtime || '0');
-    if (ta !== tb) return ta - tb;
-    return compareByName(a, b);
+    return compareReleaseTiebreak(a, b);
   }
 
   function refitVisibleLivePreviews() {
@@ -552,7 +572,8 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   function apply(){
-    const items = [...document.querySelectorAll('#pelikan-board .pelikan-item')];
+    detachPelikanSections();
+    const items = pelikanAllItems;
     const m = fM ? fM.value : '';
     const modell = fModell ? fModell.value : '';
     const origin = fOrigin ? fOrigin.value : '';
@@ -564,7 +585,6 @@ document.addEventListener('DOMContentLoaded', function(){
       item.classList.toggle('hidden', !(okM && okModell && okOrigin));
     });
     const visible = items.filter(el => !el.classList.contains('hidden'));
-    board.querySelectorAll('.pelikan-vendor-section').forEach(s => s.remove());
 
     if (sortMode === 'release') {
       const group = [...visible].sort(compareByRelease);
@@ -605,8 +625,17 @@ document.addEventListener('DOMContentLoaded', function(){
     refitVisibleLivePreviews();
   }
 
+  function resetPelikanFilters() {
+    if (fM) fM.value = '';
+    if (fModell) fModell.value = '';
+    if (fOrigin) fOrigin.value = '';
+    if (fSort) fSort.value = 'release';
+    apply();
+  }
+
   wireFullscreenClicks();
   [fM, fModell, fOrigin, fSort].forEach(el => { if (el) el.addEventListener('change', apply); });
+  if (pelikanResetBtn) pelikanResetBtn.onclick = resetPelikanFilters;
   apply();
   requestAnimationFrame(() => requestAnimationFrame(startSequentialAnimations));
 });
