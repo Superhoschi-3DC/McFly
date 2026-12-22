@@ -64,7 +64,15 @@ async function startMk25() {
         const filters = saved.preselection || {};
         Object.entries(preselectionState).forEach(([key, values]) => {
           const savedValues = filters[key];
-          if (Array.isArray(savedValues)) savedValues.filter(value => typeof value === 'string').forEach(value => values.add(key === 'model' && /^(?:Nemotron|Nemotron 3)$/.test(value) ? 'Nemotron 3 Nano' : key === 'model' && /^(?:Ministral|Mistral|Mixtral)$/.test(value) ? 'Devstral' : value));
+          if (Array.isArray(savedValues)) savedValues.filter(value => typeof value === 'string').forEach(value => {
+            if (key !== 'model') { values.add(value); return; }
+            if (/^(?:Nemotron|Nemotron 3)$/.test(value)) { values.add('Nemotron 3 Nano'); return; }
+            if (/^(?:Ministral|Mistral|Mixtral)$/.test(value)) { values.add('Devstral'); return; }
+            if (/^inkling\b/i.test(value)) { values.add('Inkling'); return; }
+            if (/^k2\b/i.test(value)) { values.add('K2'); return; }
+            if (/^muse\b/i.test(value)) { values.add('Muse'); return; }
+            values.add(value);
+          });
         });
         restoredComparisonPreferences = true;
         if (saved.sort === 'alphabetical') persistComparisonPreferences();
@@ -228,7 +236,11 @@ async function startMk25() {
           || /^(?:devstral|ministral|mistral|mixtral)(?:|[ -])/i.test(text)) return 'Devstral';
       if (/gpt/i.test(text)) return 'GPT';
       if (/glm/i.test(text)) return 'GLM';
-      if (/llama/i.test(text)) return 'Llama';
+      // Family names come from the model display name, not runtime tokens such as llama.cpp.
+      if (/^inkling\b/i.test(text)) return 'Inkling';
+      if (/^k2\b/i.test(text)) return 'K2';
+      if (/^muse\b/i.test(text)) return 'Muse';
+      if (/\bllama[\s.]\d/i.test(text)) return 'Llama';
       return text.replace(/\s+(?:\d+(?:\.\d+)?B(?:-A\d+(?:\.\d+)?B)?|Dense|MoE|Omni|Thinking|MTP|Instruct)\b.*/i, '').trim() || text;
     }
 
