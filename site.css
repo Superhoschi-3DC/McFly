@@ -932,7 +932,46 @@ body.pelikan-page .pelikan-item-runtime {
 }
 
 body.pelikan-page .pelikan-item-runtime.is-empty {
-  display: none;
+  visibility: hidden;
+}
+
+body.pelikan-page .pelikan-item-meta-sub {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.6rem;
+  width: 100%;
+  margin: 0.25rem 0 0;
+}
+
+body.pelikan-page .pelikan-item-meta-sub .pelikan-item-thinking {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+}
+
+body.pelikan-page .pelikan-item-thinking.is-empty {
+  visibility: hidden;
+}
+
+body.pelikan-page .pelikan-item-meta-sub .pelikan-item-runtime {
+  flex: 0 0 auto;
+  margin: 0;
+  margin-left: auto;
+  text-align: right;
+}
+
+body.pelikan-page .pelikan-item-origin {
+  margin: 0.2rem 0 0;
+  color: var(--faint);
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.3;
 }
 
 body.pelikan-page .pelikan-item-params {
@@ -1129,8 +1168,6 @@ body.pelikan-page .pelikan-fs-frame {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-
-.pelikan-item-thinking{margin:4px 0 0;font-size:.78rem;line-height:1.35;color:var(--muted);font-weight:500;}
 
 .pelikan-item-actions { flex-shrink:0; display:flex; flex-direction:column; align-items:stretch; gap:6px; }
 .pelikan-item-votes { display:flex; gap:6px; justify-content:center; width:100%; }
