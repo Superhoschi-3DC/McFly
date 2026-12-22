@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', function(){
       localStorage.removeItem(PELIKAN_SORT_STORAGE_KEY);
       sessionStorage.removeItem(PELIKAN_SORT_STORAGE_KEY);
     } catch (e) { /* private mode */ }
-    fSort.value = 'vendor-model';
+    fSort.value = 'release';
   }
   initPelikanSortSelect();
   const fsRoot = document.getElementById('pelikan-fs');
@@ -525,9 +525,13 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   function compareByRelease(a, b) {
-    const ra = a.dataset.release ? Number(a.dataset.release) : Number.POSITIVE_INFINITY;
-    const rb = b.dataset.release ? Number(b.dataset.release) : Number.POSITIVE_INFINITY;
-    if (ra !== rb) return ra - rb;
+    const miss = Number.NEGATIVE_INFINITY;
+    const ra = a.dataset.release ? Number(a.dataset.release) : miss;
+    const rb = b.dataset.release ? Number(b.dataset.release) : miss;
+    if (ra !== rb) return rb - ra;
+    const ta = Number(a.dataset.mtime || '0');
+    const tb = Number(b.dataset.mtime || '0');
+    if (ta !== tb) return ta - tb;
     return compareByName(a, b);
   }
 
@@ -552,7 +556,7 @@ document.addEventListener('DOMContentLoaded', function(){
     const m = fM ? fM.value : '';
     const modell = fModell ? fModell.value : '';
     const origin = fOrigin ? fOrigin.value : '';
-    const sortMode = fSort ? fSort.value : 'vendor-model';
+    const sortMode = fSort ? fSort.value : 'release';
     items.forEach(item => {
       const okM = !m || item.dataset.manufacturer === m;
       const okModell = !modell || item.dataset.modell === modell;
