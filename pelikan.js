@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', function(){
   const fsRoot = document.getElementById('pelikan-fs');
   const fsFrame = document.getElementById('pelikan-fs-frame');
   const fsClose = document.getElementById('pelikan-fs-close');
+  const fsMeta = document.getElementById('pelikan-fs-meta');
   let fsHistoryPushed = false;
 
   const preloadHost = document.createElement('div');
@@ -273,6 +274,7 @@ document.addEventListener('DOMContentLoaded', function(){
     if (!fsRoot || fsRoot.classList.contains('is-hidden')) return;
     fsRoot.classList.add('is-hidden');
     if (fsFrame) fsFrame.src = 'about:blank';
+    if (fsMeta) fsMeta.textContent = '';
     document.body.classList.remove('pelikan-fs-open');
     if (fsHistoryPushed && !fromPopstate) {
       fsHistoryPushed = false;
@@ -282,18 +284,42 @@ document.addEventListener('DOMContentLoaded', function(){
     }
   }
 
-  function openFs(href) {
+  function focusFsFrameForPlay() {
+    if (!fsFrame || !fsRoot || fsRoot.dataset.playMode !== "1") return;
+    try { fsFrame.focus({ preventScroll: true }); } catch (e) {}
+    try {
+      var w = fsFrame.contentWindow;
+      var d = fsFrame.contentDocument;
+      if (w) w.focus();
+      if (d) {
+        var canvas = d.querySelector("canvas");
+        if (canvas && typeof canvas.focus === "function") canvas.focus();
+      }
+    } catch (e) { /* sandbox */ }
+  }
+
+  function fsCaptionFrom(el) {
+    if (!el) return '';
+    var node = el.closest('[data-fs-caption]');
+    return node && node.dataset.fsCaption ? node.dataset.fsCaption : '';
+  }
+
+  function openFs(href, caption) {
     if (!fsRoot || !fsFrame || !href) return;
+    if (fsMeta) fsMeta.textContent = caption || '';
     fsFrame.src = href;
-    fsRoot.classList.remove('is-hidden');
-    document.body.classList.add('pelikan-fs-open');
+    fsRoot.classList.remove("is-hidden");
+    document.body.classList.add("pelikan-fs-open");
     if (!fsHistoryPushed) {
-      history.pushState({ pelikanFs: true }, '');
+      history.pushState({ pelikanFs: true }, "");
       fsHistoryPushed = true;
     }
-    const startAnim = () => kickPreviewAnimation(fsFrame);
-    fsFrame.addEventListener('load', startAnim, { once: true });
-    [120, 500, 1200].forEach((t) => setTimeout(startAnim, t));
+    var startAnim = function () {
+      kickPreviewAnimation(fsFrame);
+      focusFsFrameForPlay();
+    };
+    fsFrame.addEventListener("load", startAnim, { once: true });
+    [120, 500, 1200].forEach(function (t) { setTimeout(startAnim, t); });
   }
 
   if (fsClose) fsClose.addEventListener('click', () => closeFs(false));
@@ -464,7 +490,7 @@ document.addEventListener('DOMContentLoaded', function(){
     board.querySelectorAll('.pelikan-preview-wrap').forEach(wrap => {
       const href = wrap.dataset.fullscreen;
       if (!href) return;
-      const open = () => openFs(href);
+      const open = () => openFs(href, fsCaptionFrom(wrap));
       wrap.addEventListener('click', open);
       wrap.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
@@ -474,7 +500,7 @@ document.addEventListener('DOMContentLoaded', function(){
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        openFs(btn.getAttribute('data-fs'));
+        openFs(btn.getAttribute('data-fs'), fsCaptionFrom(btn));
       });
     });
   }
@@ -638,4 +664,82 @@ document.addEventListener('DOMContentLoaded', function(){
   if (pelikanResetBtn) pelikanResetBtn.onclick = resetPelikanFilters;
   apply();
   requestAnimationFrame(() => requestAnimationFrame(startSequentialAnimations));
+
+  (function wireGalleryVotes(){
+    const voteBoard = document.getElementById('pelikan-board');
+    if (!voteBoard) return;
+    const gallery = voteBoard.dataset.galleryVotes;
+    if (!gallery) return;
+    const voteApi = voteBoard.dataset.voteApi || '';
+    const exportMode = voteBoard.dataset.voteMode === 'export';
+    const storageKey = 'openclaw-gallery-votes-' + gallery;
+
+    function readStorage() {
+      try { return JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catch (e) { return {}; }
+    }
+    function writeStorage(data) {
+      try { localStorage.setItem(storageKey, JSON.stringify(data)); } catch (e) { /* private mode */ }
+    }
+    function applyCounts(bar, like, dislike) {
+      const likeBtn = bar.querySelector('.pelikan-vote-like .pelikan-vote-count');
+      const dislikeBtn = bar.querySelector('.pelikan-vote-dislike .pelikan-vote-count');
+      if (likeBtn) likeBtn.textContent = String(like);
+      if (dislikeBtn) dislikeBtn.textContent = String(dislike);
+    }
+    function initBar(bar) {
+      const key = bar.dataset.voteKey;
+      if (!key) return;
+      let like = parseInt(bar.dataset.like || '0', 10) || 0;
+      let dislike = parseInt(bar.dataset.dislike || '0', 10) || 0;
+      if (exportMode) {
+        const store = readStorage();
+        const saved = store[key] || {};
+        like = Math.max(like, parseInt(saved.like || '0', 10) || 0);
+        dislike = Math.max(dislike, parseInt(saved.dislike || '0', 10) || 0);
+        store[key] = { like: like, dislike: dislike };
+        writeStorage(store);
+      }
+      bar.dataset.like = String(like);
+      bar.dataset.dislike = String(dislike);
+      applyCounts(bar, like, dislike);
+    }
+    voteBoard.querySelectorAll('.pelikan-item-votes').forEach(initBar);
+
+    voteBoard.addEventListener('click', function(ev) {
+      const btn = ev.target.closest('.pelikan-vote');
+      if (!btn) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      const bar = btn.closest('.pelikan-item-votes');
+      if (!bar) return;
+      const key = bar.dataset.voteKey;
+      const kind = btn.classList.contains('pelikan-vote-like') ? 'like' : 'dislike';
+      if (exportMode || !voteApi) {
+        let like = parseInt(bar.dataset.like || '0', 10) || 0;
+        let dislike = parseInt(bar.dataset.dislike || '0', 10) || 0;
+        if (kind === 'like') like += 1; else dislike += 1;
+        bar.dataset.like = String(like);
+        bar.dataset.dislike = String(dislike);
+        applyCounts(bar, like, dislike);
+        const store = readStorage();
+        store[key] = { like: like, dislike: dislike };
+        writeStorage(store);
+        return;
+      }
+      fetch(voteApi, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filename: key, kind: kind }),
+      }).then(function(resp) {
+        if (!resp.ok) throw new Error('vote failed');
+        return resp.json();
+      }).then(function(data) {
+        if (!data || data.error) return;
+        bar.dataset.like = String(data.like);
+        bar.dataset.dislike = String(data.dislike);
+        applyCounts(bar, data.like, data.dislike);
+      }).catch(function() { /* offline */ });
+    });
+  })();
+
 });
