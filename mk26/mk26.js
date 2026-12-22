@@ -1,5 +1,5 @@
 async function startMk26() {
-  const response = await fetch('mk26/benchmark-data.json?v=5');
+  const response = await fetch('mk26/benchmark-data.json?v=6');
   if (!response.ok) throw new Error('Benchmarkdaten fehlen');
   const payload = await response.json();
 const state = { category: '', model: '', status: '', search: '' };
