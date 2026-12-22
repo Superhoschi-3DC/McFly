@@ -730,18 +730,22 @@ body.pelikan-page {
 }
 
 body.pelikan-page .shell,
-body.mk25-page .shell {
+body.mk25-page .shell,
+body.mk26-page .shell {
   grid-template-columns: max-content minmax(0, 1fr);
   width: min(100rem, calc(100% - 2.25rem));
   align-items: start;
 }
 
-body.mk25-page {
+body.mk25-page,
+body.mk26-page {
   overflow-x: clip;
 }
 
 body.mk25-page .card,
-body.mk25-page .stage {
+body.mk25-page .stage,
+body.mk26-page .card,
+body.mk26-page .stage {
   width: 100%;
   min-width: 0;
   max-width: 100%;
