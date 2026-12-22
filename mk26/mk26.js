@@ -1,5 +1,5 @@
 async function startMk26() {
-  const response = await fetch('mk26/benchmark-data.json?v=1');
+  const response = await fetch('mk26/benchmark-data.json?v=2');
   if (!response.ok) throw new Error('Benchmarkdaten fehlen');
   const payload = await response.json();
 const state = { category: '', model: '', status: '', search: '' };
@@ -156,6 +156,9 @@ const state = { category: '', model: '', status: '', search: '' };
       return 'matrix-rate-bad';
     };
     const isOpenMatrixValue = (value) => !value || value.pending === true;
+    const frozenMatrixNote = (value) => value?.frozen
+      ? '<div class="matrix-note matrix-frozen-note">Mk2.5 eingefroren</div>'
+      : '';
     const matrixValueHtml = (value, quality, speed) => {
       if (value?.stale === true) {
         const detail = value.cause?.detail || value.note || 'Ergebnis erfüllt den aktuellen Releasevertrag nicht.';
@@ -163,11 +166,11 @@ const state = { category: '', model: '', status: '', search: '' };
       }
       if (isOpenMatrixValue(value)) {
         const detail = value.cause?.detail || value.note || 'Gueltiger Lauf fehlt.';
-        return `<td class="matrix-cell"><span class="matrix-rate matrix-rate-open">offen</span><div class="matrix-note">${esc(detail)}</div><div class="matrix-badges">&nbsp;</div></td>`;
+        return `<td class="matrix-cell"><span class="matrix-rate matrix-rate-open">offen</span><div class="matrix-note">${esc(detail)}</div>${frozenMatrixNote(value)}<div class="matrix-badges">&nbsp;</div></td>`;
       }
       if (value.not_applicable === true) {
         const cause = value.cause?.detail ? `<div class="matrix-note">${esc(value.cause.detail)}</div>` : '';
-        return `<td class="matrix-cell"><span class="matrix-rate matrix-rate-warn">N/A</span>${cause}<div class="matrix-badges">${quality}${speed || '&nbsp;'}</div></td>`;
+        return `<td class="matrix-cell"><span class="matrix-rate matrix-rate-warn">N/A</span>${cause}${frozenMatrixNote(value)}<div class="matrix-badges">${quality}${speed || '&nbsp;'}</div></td>`;
       }
       const score = value.score ?? (value.passed * 2 + (value.partial || 0));
       const maxScore = value.max_score ?? (value.total * 2);
@@ -175,7 +178,7 @@ const state = { category: '', model: '', status: '', search: '' };
       const rate = value.total ? (rateValue * 100).toFixed(1) + '%' : '';
       const primaryCount = `${fmtInt(value.passed)}/${fmtInt(value.total)}`;
       const badges = `${quality}${speed}`;
-      return `<td class="matrix-cell"><span class="matrix-rate ${rateClass(value)}">${esc(rate)}</span><div class="matrix-goals"><strong>${primaryCount}</strong> Aufgaben</div><span class="matrix-duration">${fmtMs(value.duration_ms)}</span><div class="matrix-badges">${badges || '&nbsp;'}</div></td>`;
+      return `<td class="matrix-cell"><span class="matrix-rate ${rateClass(value)}">${esc(rate)}</span><div class="matrix-goals"><strong>${primaryCount}</strong> Aufgaben</div><span class="matrix-duration">${fmtMs(value.duration_ms)}</span>${frozenMatrixNote(value)}<div class="matrix-badges">${badges || '&nbsp;'}</div></td>`;
     };
 
     const under50Detail = (row) => {
@@ -894,7 +897,7 @@ const state = { category: '', model: '', status: '', search: '' };
           const option = options[key] || {};
           return `<th><div class="model-header-shell">
             <div class="model-header-title">
-              <span class="model-header-line model-label-value">${esc(option.label || key)}</span>
+              <span class="model-header-line model-label-value">${esc(option.label || key)}</span>${option.frozen ? '<span class="matrix-frozen-badge">Mk2.5 eingefroren</span>' : ''}
             </div>
             <div class="model-header-badges">
               <span class="model-header-line">Backend: ${esc(option.backend || '-')}</span>
