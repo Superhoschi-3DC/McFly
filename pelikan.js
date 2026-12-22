@@ -6,7 +6,6 @@ document.addEventListener('DOMContentLoaded', function(){
   const fOrigin = document.getElementById('pelikan-filter-origin');
   const fSort = document.getElementById('pelikan-filter-sort');
   const pelikanResetBtn = document.getElementById('pelikan-filter-reset');
-  const allItems = [...board.querySelectorAll('.pelikan-item')];
   const PELIKAN_SORT_STORAGE_KEY = 'mcfly-pelikan-sort';
   function initPelikanSortSelect() {
     if (!fSort) return;
@@ -17,6 +16,11 @@ document.addEventListener('DOMContentLoaded', function(){
     fSort.value = 'release';
   }
   initPelikanSortSelect();
+  const pelikanAllItems = [...board.querySelectorAll('.pelikan-item')];
+  function detachPelikanSections() {
+    pelikanAllItems.forEach(item => board.appendChild(item));
+    board.querySelectorAll('.pelikan-vendor-section').forEach(s => s.remove());
+  }
   const fsRoot = document.getElementById('pelikan-fs');
   const fsFrame = document.getElementById('pelikan-fs-frame');
   const fsClose = document.getElementById('pelikan-fs-close');
@@ -568,7 +572,8 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   function apply(){
-    const items = allItems;
+    detachPelikanSections();
+    const items = pelikanAllItems;
     const m = fM ? fM.value : '';
     const modell = fModell ? fModell.value : '';
     const origin = fOrigin ? fOrigin.value : '';
@@ -580,8 +585,6 @@ document.addEventListener('DOMContentLoaded', function(){
       item.classList.toggle('hidden', !(okM && okModell && okOrigin));
     });
     const visible = items.filter(el => !el.classList.contains('hidden'));
-    items.forEach(item => board.appendChild(item));
-    board.querySelectorAll('.pelikan-vendor-section').forEach(s => s.remove());
 
     if (sortMode === 'release') {
       const group = [...visible].sort(compareByRelease);
