@@ -1,11 +1,388 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pelican local output</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pelican on a Bicycle</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 28px 16px;
+    background: linear-gradient(180deg, #b3e5fc, #e1f5fe);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    text-align: center;
+  }
+
+  h1 {
+    margin: 0 0 6px;
+    color: #01579b;
+    font-size: clamp(28px, 4vw, 44px);
+  }
+
+  .subtitle {
+    margin: 0 0 18px;
+    color: #0277bd;
+    font-size: 17px;
+  }
+
+  .scene {
+    width: min(920px, 94vw);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(1, 87, 155, .28);
+    background: #81d4fa;
+  }
+
+  svg { display: block; width: 100%; height: auto; }
+
+  .hint {
+    margin-top: 14px;
+    color: #607d8b;
+    font-size: 14px;
+  }
+
+  /* Pause everything when hovering the scene */
+  .scene:hover svg * { animation-play-state: paused !important; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes bob {
+    from { transform: translateY(0); }
+    to   { transform: translateY(-5px); }
+  }
+  @keyframes swingA {
+    from { transform: rotate(-24deg); }
+    to   { transform: rotate(24deg); }
+  }
+  @keyframes swingB {
+    from { transform: rotate(24deg); }
+    to   { transform: rotate(-24deg); }
+  }
+  @keyframes flap {
+    from { transform: rotate(-6deg); }
+    to   { transform: rotate(12deg); }
+  }
+  @keyframes drift {
+    from { transform: translateX(-280px); }
+    to   { transform: translateX(1180px); }
+  }
+  @keyframes roadMove {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-120px); }
+  }
+  @keyframes treePass {
+    from { transform: translate(980px, 435px); }
+    to   { transform: translate(-220px, 435px); }
+  }
+  @keyframes pulse {
+    from { opacity: .25; }
+    to   { opacity: 1; }
+  }
+
+  .wheel-rear, .wheel-front {
+    transform-box: view-box;
+    animation: spin 1s linear infinite;
+  }
+  .wheel-rear { transform-origin: 280px 380px; }
+  .wheel-front { transform-origin: 520px 380px; }
+
+  .crank {
+    transform-box: view-box;
+    transform-origin: 395px 375px;
+    animation: spin 1.4s linear infinite;
+  }
+
+  .pelican { animation: bob .7s ease-in-out infinite alternate; }
+
+  .leg-a {
+    transform-box: view-box;
+    transform-origin: 378px 298px;
+    animation: swingA .7s ease-in-out infinite alternate;
+  }
+  .leg-b {
+    transform-box: view-box;
+    transform-origin: 408px 303px;
+    animation: swingB .7s ease-in-out infinite alternate;
+  }
+
+  .wing-flap {
+    transform-box: view-box;
+    transform-origin: 310px 215px;
+    animation: flap .7s ease-in-out infinite alternate;
+  }
+
+  .sun-rays {
+    transform-box: view-box;
+    transform-origin: 105px 95px;
+    animation: spin 24s linear infinite;
+  }
+
+  .cloud { animation: drift 38s linear infinite; }
+  .cloud-2 { animation-duration: 55s; animation-delay: -20s; }
+  .cloud-3 { animation-duration: 28s; animation-delay: -12s; }
+
+  .road-dashes { animation: roadMove .6s linear infinite; }
+
+  .tree-1 { animation: treePass 4.5s linear infinite; }
+  .tree-2 { animation: treePass 6.5s linear infinite; animation-delay: -3s; opacity: .85; }
+
+  .speed-lines { animation: pulse .5s ease-in-out infinite alternate; }
+</style>
 </head>
 <body>
-<svg>...</svg>
+
+<h1>Pelican on a Bicycle</h1>
+<p class="subtitle">A very determined, extremely stylish cyclist.</p>
+
+<div class="scene">
+<svg viewBox="0 0 900 550" xmlns="http://www.w3.org/2000/svg"
+     role="img" aria-label="Animated pelican riding a red bicycle">
+
+  <title>Pelican riding a bicycle</title>
+  <desc>A white pelican with an orange beak pedalling a red bicycle past clouds and trees.</desc>
+
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4fc3f7"/>
+      <stop offset="60%" stop-color="#81d4fa"/>
+      <stop offset="100%" stop-color="#e1f5fe"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Sky -->
+  <rect width="900" height="435" fill="url(#sky)"/>
+
+  <!-- Sun -->
+  <g class="sun-rays" stroke="#fdd835" stroke-width="6" stroke-linecap="round">
+    <line x1="105" y1="47" x2="105" y2="33"/>
+    <line x1="105" y1="143" x2="105" y2="157"/>
+    <line x1="57" y1="95" x2="43" y2="95"/>
+    <line x1="153" y1="95" x2="167" y2="95"/>
+    <line x1="139" y1="61" x2="149" y2="51"/>
+    <line x1="71" y1="129" x2="61" y2="139"/>
+    <line x1="71" y1="61" x2="61" y2="51"/>
+    <line x1="139" y1="129" x2="149" y2="139"/>
+  </g>
+  <circle cx="105" cy="95" r="38" fill="#ffeb3b" stroke="#fdd835" stroke-width="4"/>
+
+  <!-- Clouds -->
+  <g class="cloud" fill="#ffffff" opacity=".95">
+    <ellipse cx="0" cy="70" rx="55" ry="28"/>
+    <ellipse cx="38" cy="58" rx="42" ry="26"/>
+    <ellipse cx="-38" cy="60" rx="38" ry="22"/>
+  </g>
+  <g class="cloud cloud-2" fill="#ffffff" opacity=".9">
+    <ellipse cx="0" cy="125" rx="46" ry="22"/>
+    <ellipse cx="32" cy="114" rx="34" ry="20"/>
+    <ellipse cx="-32" cy="116" rx="30" ry="18"/>
+  </g>
+  <g class="cloud cloud-3" fill="#ffffff" opacity=".85">
+    <ellipse cx="0" cy="42" rx="38" ry="18"/>
+    <ellipse cx="26" cy="34" rx="28" ry="16"/>
+    <ellipse cx="-26" cy="36" rx="24" ry="14"/>
+  </g>
+
+  <!-- Birds -->
+  <g fill="none" stroke="#546e7a" stroke-width="3" stroke-linecap="round">
+    <path d="M120 130 q8 -8 16 0 q8 -8 16 0"/>
+    <path d="M180 110 q7 -7 14 0 q7 -7 14 0"/>
+  </g>
+
+  <!-- Hills -->
+  <path d="M0 435 Q140 350 320 435 T640 435 T900 435 Z" fill="#81c784"/>
+  <path d="M0 435 Q200 375 420 435 T900 435 Z" fill="#aed581"/>
+
+  <!-- Ground & road -->
+  <rect x="0" y="435" width="900" height="115" fill="#7cb342"/>
+  <rect x="0" y="440" width="900" height="34" fill="#546e7a"/>
+  <g class="road-dashes" fill="#ffffff" opacity=".85">
+    <rect x="-120" y="453" width="60" height="7" rx="3.5"/>
+    <rect x="0" y="453" width="60" height="7" rx="3.5"/>
+    <rect x="120" y="453" width="60" height="7" rx="3.5"/>
+    <rect x="240" y="453" width="60" height="7" rx="3.5"/>
+    <rect x="360" y="453" width="60" height="7" rx="3.5"/>
+    <rect x="480" y="453" width="60" height="7" rx="3.5"/>
+    <rect x="600" y="453" width="60" height="7" rx="3.5"/>
+    <rect x="720" y="453" width="60" height="7" rx="3.5"/>
+    <rect x="840" y="453" width="60" height="7" rx="3.5"/>
+  </g>
+
+  <!-- Passing trees -->
+  <g class="tree-1">
+    <rect x="-7" y="-55" width="14" height="55" fill="#795548"/>
+    <circle cx="0" cy="-85" r="38" fill="#43a047"/>
+    <circle cx="-32" cy="-65" r="26" fill="#43a047"/>
+    <circle cx="32" cy="-65" r="26" fill="#43a047"/>
+  </g>
+  <g class="tree-2">
+    <rect x="-6" y="-45" width="12" height="45" fill="#795548"/>
+    <circle cx="0" cy="-68" r="30" fill="#388e3c"/>
+    <circle cx="-26" cy="-52" r="21" fill="#388e3c"/>
+    <circle cx="26" cy="-52" r="21" fill="#388e3c"/>
+  </g>
+
+  <!-- Shadow -->
+  <ellipse cx="400" cy="438" rx="190" ry="10" fill="#000000" opacity=".15"/>
+
+  <!-- Speed lines -->
+  <g class="speed-lines" stroke="#4fc3f7" stroke-width="4" stroke-linecap="round">
+    <line x1="185" y1="230" x2="245" y2="230"/>
+    <line x1="165" y1="262" x2="240" y2="262"/>
+    <line x1="190" y1="294" x2="248" y2="294"/>
+  </g>
+
+  <!-- Wheels -->
+  <g class="wheel-rear">
+    <circle cx="280" cy="380" r="55" fill="none" stroke="#222222" stroke-width="7"/>
+    <circle cx="280" cy="380" r="48" fill="none" stroke="#90a4ae" stroke-width="3"/>
+    <g stroke="#90a4ae" stroke-width="3">
+      <line x1="280" y1="325" x2="280" y2="435"/>
+      <line x1="225" y1="380" x2="335" y2="380"/>
+      <line x1="248" y1="348" x2="312" y2="412"/>
+      <line x1="312" y1="348" x2="248" y2="412"/>
+    </g>
+    <circle cx="280" cy="380" r="8" fill="#37474f"/>
+  </g>
+
+  <g class="wheel-front">
+    <circle cx="520" cy="380" r="55" fill="none" stroke="#222222" stroke-width="7"/>
+    <circle cx="520" cy="380" r="48" fill="none" stroke="#90a4ae" stroke-width="3"/>
+    <g stroke="#90a4ae" stroke-width="3">
+      <line x1="520" y1="325" x2="520" y2="435"/>
+      <line x1="465" y1="380" x2="575" y2="380"/>
+      <line x1="488" y1="348" x2="552" y2="412"/>
+      <line x1="552" y1="348" x2="488" y2="412"/>
+    </g>
+    <circle cx="520" cy="380" r="8" fill="#37474f"/>
+  </g>
+
+  <!-- Frame -->
+  <g fill="none" stroke="#d62828" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M280 380 L395 375"/>
+    <path d="M280 380 L302 296"/>
+    <path d="M302 296 L395 375"/>
+    <path d="M395 375 L505 315"/>
+    <path d="M302 296 L508 296"/>
+    <path d="M505 315 L512 288" stroke-width="10"/>
+    <path d="M508 312 L520 380"/>
+  </g>
+
+  <!-- Chain -->
+  <g stroke="#78909c" stroke-width="3">
+    <line x1="280" y1="373" x2="395" y2="368"/>
+    <line x1="280" y1="387" x2="395" y2="382"/>
+  </g>
+
+  <!-- Seat & handlebars -->
+  <line x1="302" y1="296" x2="295" y2="282" stroke="#333333" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="295" cy="278" rx="26" ry="8" fill="#4e342e" transform="rotate(-5 295 278)"/>
+  <line x1="512" y1="288" x2="518" y2="268" stroke="#333333" stroke-width="6" stroke-linecap="round"/>
+  <path d="M498 270 Q518 254 540 270" fill="none" stroke="#222222" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Front basket with fish tail -->
+  <path d="M558 274 Q550 242 566 230 L582 248 Q572 260 570 274 Z"
+        fill="#ff6b35" stroke="#d84315" stroke-width="3" stroke-linejoin="round"/>
+  <g>
+    <path d="M535 272 L592 272 L584 318 L543 318 Z"
+          fill="#c68b59" stroke="#8d5a2b" stroke-width="3" stroke-linejoin="round"/>
+    <line x1="538" y1="288" x2="589" y2="288" stroke="#8d5a2b" stroke-width="2.5"/>
+    <line x1="541" y1="303" x2="586" y2="303" stroke="#8d5a2b" stroke-width="2.5"/>
+    <line x1="552" y1="272" x2="550" y2="318" stroke="#8d5a2b" stroke-width="2.5"/>
+    <line x1="572" y1="272" x2="576" y2="318" stroke="#8d5a2b" stroke-width="2.5"/>
+  </g>
+
+  <!-- Pedals / crank -->
+  <g class="crank">
+    <line x1="373" y1="352" x2="417" y2="398" stroke="#333333" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="373" cy="352" r="7" fill="#222222"/>
+    <circle cx="417" cy="398" r="7" fill="#222222"/>
+    <circle cx="395" cy="375" r="9" fill="#37474f" stroke="#222222" stroke-width="2"/>
+  </g>
+
+  <!-- Pelican -->
+  <g class="pelican">
+
+    <!-- Legs (behind body) -->
+    <g transform="translate(378,298)">
+      <g class="leg-a">
+        <path d="M0 0 L-4 44 L-11 70" fill="none" stroke="#e07a5f" stroke-width="11"
+              stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M-11 70 L-30 76 L-18 81 L-33 83 L-11 84 L2 78 Z"
+              fill="#ff8c42" stroke="#e67e22" stroke-width="2" stroke-linejoin="round"/>
+      </g>
+    </g>
+    <g transform="translate(408,303)">
+      <g class="leg-b">
+        <path d="M0 0 L-4 44 L-11 70" fill="none" stroke="#c66a52" stroke-width="11"
+              stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M-11 70 L-30 76 L-18 81 L-33 83 L-11 84 L2 78 Z"
+              fill="#ff8c42" stroke="#e67e22" stroke-width="2" stroke-linejoin="round"/>
+      </g>
+    </g>
+
+    <!-- Flapping back wing -->
+    <g transform="translate(310,215)">
+      <g class="wing-flap">
+        <path d="M0 0 Q-40 -30 -68 -8 Q-45 22 2 14 Z"
+              fill="#aebfd3" stroke="#8fa3bf" stroke-width="3" stroke-linejoin="round"/>
+      </g>
+    </g>
+
+    <!-- Tail -->
+    <path d="M292 230 L245 213 L269 243 L239 251 L275 267 Z"
+          fill="#dfe7ee" stroke="#aab8c6" stroke-width="3" stroke-linejoin="round"/>
+
+    <!-- Body -->
+    <ellipse cx="362" cy="250" rx="90" ry="55" fill="#ffffff" stroke="#cfd8dc" stroke-width="3"/>
+    <ellipse cx="367" cy="270" rx="62" ry="30" fill="#f1f5f9"/>
+
+    <!-- Neck -->
+    <path d="M400 255 C420 232 432 214 450 194" fill="none" stroke="#cfd8dc"
+          stroke-width="33" stroke-linecap="round"/>
+    <path d="M400 255 C420 232 432 214 450 194" fill="none" stroke="#ffffff"
+          stroke-width="28" stroke-linecap="round"/>
+
+    <!-- Folded wing -->
+    <path d="M315 212 Q385 192 430 232 Q390 272 320 266 Q298 242 315 212 Z"
+          fill="#b9c7d9" stroke="#8fa3bf" stroke-width="3"/>
+    <g fill="none" stroke="#8fa3bf" stroke-width="2.5">
+      <path d="M332 224 Q368 209 406 229"/>
+      <path d="M327 244 Q364 232 402 246"/>
+    </g>
+
+    <!-- Wing-arm holding the handlebar -->
+    <path d="M422 228 Q478 234 516 266" fill="none" stroke="#cfd8dc"
+          stroke-width="21" stroke-linecap="round"/>
+    <path d="M422 228 Q478 234 516 266" fill="none" stroke="#ffffff"
+          stroke-width="16" stroke-linecap="round"/>
+
+    <!-- Head -->
+    <circle cx="452" cy="182" r="34" fill="#ffffff" stroke="#cfd8dc" stroke-width="3"/>
+    <g fill="none" stroke="#b9c7d9" stroke-width="4" stroke-linecap="round">
+      <path d="M425 158 Q415 145 402 142"/>
+      <path d="M432 154 Q426 138 414 132"/>
+    </g>
+
+    <!-- Lower beak / pouch -->
+    <path d="M478 192 Q545 202 594 190 Q590 238 548 243 Q508 245 486 212 Z"
+          fill="#ffbf69" stroke="#e67e22" stroke-width="3" stroke-linejoin="round"/>
+    <!-- Upper beak -->
+    <path d="M476 166 L598 188 L478 196 Q470 182 476 166 Z"
+          fill="#ff9f1c" stroke="#e67e22" stroke-width="3" stroke-linejoin="round"/>
+
+    <!-- Eye & blush -->
+    <ellipse cx="452" cy="192" rx="9" ry="5" fill="#ffb3c6" opacity=".55"/>
+    <circle cx="465" cy="175" r="6.5" fill="#222222"/>
+    <circle cx="467" cy="173" r="2.2" fill="#ffffff"/>
+  </g>
+</svg>
+</div>
+
+<p class="hint">Hover the picture to pause the ride.</p>
+
 </body>
 </html>
