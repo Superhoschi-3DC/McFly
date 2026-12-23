@@ -644,10 +644,13 @@ const state = { category: '', model: '', status: '', search: '' };
     }
 
     function ramClassDisplay(option) {
+      if (option.backend === 'Cloud' || option.sampling_profile === 'Cloud') {
+        return { label: 'Cloud', title: 'Cloud-Profil; keine lokale RAM-Kapazitätsmessung.' };
+      }
       const gb = optionRamRequirement(option);
       const evidence = (option.capacity_evidence || []).filter(item =>
         Number(item.target_memory_gb) === gb && ['confirmed_fit', 'projected_fit'].includes(item.admission_status));
-      if (gb === null || !evidence.length || String(option.backend) === 'Cloud')
+      if (gb === null || !evidence.length)
         return { label: 'nicht belegt', title: 'Keine gültige profilgebundene RAM-Kapazitätsevidenz; keine Speicherbedarfsschätzung.' };
       const confirmed = evidence.some(item => item.admission_status === 'confirmed_fit');
       return { label: `${gb} GB`, title: `${confirmed ? 'Hardwarebestätigt' : 'Nur projiziert; nicht auf physischer Zielhardware bestätigt'} · ${evidence.map(item => item.label || item.evidence_level || 'belegt').join('; ')}` };
