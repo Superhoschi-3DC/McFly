@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pelican riding a bicycle (SVG animation)</title>
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(to bottom, #87CEEB, #E0F7FA);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+    }
+    svg {
+        display: block;
+        max-width: 100%;
+        height: auto;
+    }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+    <title>Pelican riding a bicycle</title>
+    <defs>
+        <!-- Define a gradient for the bird maybe -->
+    </defs>
+
+    <!-- Bicycle frame -->
+    <g id="bicycle">
+        <g id="frame" stroke="#333" stroke-width="5" fill="none">
+            <line x1="250" y1="80" x2="150" y2="55"/> <!-- down tube -->
+            <line x1="250" y1="80" x2="350" y2="55"/> <!-- seat tube -->
+            <line x1="150" y1="55" x2="350" y2="55"/> <!-- top tube -->
+            <line x1="250" y1="80" x2="130" y2="80"/> <!-- seatstay -->
+            <line x1="250" y1="80" x2="370" y2="80"/> <!-- chainstay -->
+            <!-- handlebar -->
+            <line x1="250" y1="30" x2="250" y2="55"/> <!-- seat post -->
+            <line x1="250" y1="30" x2="230" y2="20"/> <!-- handlebar left -->
+            <line x1="250" y1="30" x2="270" y2="20"/> <!-- handlebar right -->
+        </g>
+
+        <!-- Front wheel -->
+        <g id="wheelFront">
+            <circle cx="130" cy="80" r="30" fill="none" stroke="#333" stroke-width="4"/>
+            <g id="spokesFront">
+                <line x1="130" y1="80" x2="160" y2="80"/>
+                <line x1="130" y1="80" x2="130" y2="110"/>
+                <line x1="130" y1="80" x2="100" y2="80"/>
+                <line x1="130" y1="80" x2="130" y2="50"/>
+                <animateTransform attributeName="transform" attributeType="rotate" from="0 130 80" to="360 130 80" dur="2.5s" repeatCount="indefinite"/>
+            </g>
+        </g>
+
+        <!-- Rear wheel -->
+        <g id="wheelRear">
+            <circle cx="370" cy="80" r="30" fill="none" stroke="#333" stroke-width="4"/>
+            <g id="spokesRear">
+                <line x1="370" y1="80" x2="400" y2="80"/>
+                <line x1="370" y1="80" x2="370" y2="110"/>
+                <line x1="370" y1="80" x2="340" y2="80"/>
+                <line x1="370" y1="80" x2="370" y2="50"/>
+                <animateTransform attributeName="transform" attributeType="rotate" from="0 370 80" to="360 370 80" dur="2.5s" repeatCount="indefinite"/>
+            </g>
+        </g>
+
+        <!-- Crank set (pedals) -->
+        <g id="crank">
+            <g transform="translate(250 80)">
+                <g>
+                    <line x1="-10" y1="0" x2="10" y2="0" stroke="#333" stroke-width="3"/>
+                    <ellipse cx="-10" cy="0" rx="5" ry="6" fill="#333"/>
+                    <ellipse cx="10" cy="0" rx="5" ry="6" fill="#333"/>
+                    <animateTransform attributeName="transform" attributeType="rotate" from="0 0 0" to="360 0 0" dur="2s" repeatCount="indefinite"/>
+                </g>
+            </g>
+        </g>
+
+        <!-- Seat -->
+        <rect x="225" y="55" width="50" height="10" fill="#666"/>
+    </g>
+
+    <!-- Pelican -->
+    <g id="pelican">
+        <!-- Body -->
+        <ellipse cx="250" cy="45" rx="38" ry="22" fill="#ffcc66" stroke="#ff9966" stroke-width="2"/>
+        <!-- Head -->
+        <circle cx="250" cy="15" r="13" fill="#ffcc66" stroke="#ff9966" stroke-width="2"/>
+        <!-- Neck -->
+        <line x1="250" y1="28" x2="250" y2="35" stroke="#ff9966" stroke-width="2"/>
+        <!-- Beak -->
+        <path d="M 250 28 Q 265 30 260 45 Q 250 50 245 45 Q 240 30 255 28 Z" fill="#ff9966"/>
+        <!-- Tail -->
+        <polygon points="210,55 250,70 290,55" fill="#ffcc66" stroke="#ff9966" stroke-width="2"/>
+        <!-- Left wing -->
+        <g id="wingL">
+            <g transform="translate(215 55)">
+                <g>
+                    <ellipse cx="0" cy="0" rx="25" ry="12" fill="#ffcc66" stroke="#ff9966" stroke-width="2"/>
+                    <animateTransform attributeName="transform" attributeType="rotate" from="-15 0 0" to="15 0 0" dur="1.2s" repeatCount="indefinite"/>
+                </g>
+            </g>
+        </g>
+        <!-- Right wing -->
+        <g id="wingR">
+            <g transform="translate(285 55)">
+                <g>
+                    <ellipse cx="0" cy="0" rx="25" ry="12" fill="#ffcc66" stroke="#ff9966" stroke-width="2"/>
+                    <animateTransform attributeName="transform" attributeType="rotate" from="-15 0 0" to="15 0 0" dur="1.2s" repeatCount="indefinite"/>
+                </g>
+            </g>
+        </g>
+        <!-- Eyes (optional) -->
+        <circle cx="245" cy="10" r="2" fill="black"/>
+        <circle cx="255" cy="10" r="2" fill="black"/>
+    </g>
+</svg>
+</body>
+</html>
+
+That's a full file.
+
+Potential improvements: Ensure the pelican's beak shape is correct, adjust coordinates. Add a background.
+
+Now, verify geometry:
+
+- The pelican sits at seat at (250,55) seat rectangle from (225,55) to (275,55+10). Bird's body at (250,45) maybe slightly above seat. Good.
+
+- The front wheel at (130,80) radius 30, so its left edge at x=100, right edge at 160. The seatstay line from bottom bracket (250,80) to (130,80). This passes through the front wheel's hub. Good.
+
+- Rear wheel at (370,80) radius 30.
+
+- The frame lines: top tube from (150,55) to (350,55). Down tube from (250,80) to (150,55). Seat tube from (250,80) to (350,55). So the frame forms a diamond.
+
+- The handlebar: vertical line from (250,30) to (250,55) plus left and right.
+
+- The crank set rotates.
+
+- The wheels rotate with spokes.
+
+- The wings flap.
+
+Now, the animation of the spokes uses animateTransform attributeName="transform" attributeType="rotate" from="0 130 80" to="360 130 80". However, we have placed that animateTransform inside the <g id="spokesFront"> which contains lines that already have coordinates relative to the wheel center. That's okay. However, we need to ensure the rotate origin is at (130,80). The rotate origin is specified after angle in rotate(value cx cy). So from "0 130 80" to "360 130 80". That is correct.
+
+Similarly for rear wheel.
+
+Now, the animateTransform for the crank set uses attributeType rotate with from "0 0 0" to "360 0 0". Since it's inside a group that is already translated (translate 250 80), the rotation origin is (0,0) of that group, which is the bottom bracket. That's correct.
+
+Now, the wing animation uses animateTransform with from "-15 0 0" to "15 0 0". The rotation origin is (0,0) of the inner group, which is the wing center at translate (215,55) or (285,55). That's fine.
+
+Now, the bird's tail polygon points: "210,55 250,70 290,55". That creates a triangle shape downwards from body. Might be okay.
+
+Now, ensure the pelican's beak shape is plausible. The path: M 250 28 Q 265 30 260 45 Q 250 50 245 45 Q 240 30 255 28 Z. Hard to visualize. Perhaps a simpler shape: triangle from head to front. Let's adjust: <path d="M 250 28 L 268 30 L 260 45 Q 250 52 245 45 Q 240 30 255 28 Z" fill="#ff9966"/>.
+
+Better to use simple shape: <path d="M250 28 L270 28 L258 45 L250 55 L242 45 L230 28 Z" fill="#ff9966"/>.
+
+Let's keep simple.
+
+Now, check the pelican's body and head: body ellipse (cx=250, cy=45, rx=38, ry=22) => top at 23, bottom at 67. Head circle (cx=250, cy=15, r=13) => top at 2, bottom at 28. Overlap is okay.
+
+Neck line from (250,28) to (250,35) maybe redundant.
+
+Now, the wings are at (215,55) left wing, (285,55) right wing. Those coordinates relative to body: left wing ellipse center at (215,55) with rx=25 => left edge at 190, right edge at 240. That overlaps body. Fine.
+
+Now, we need to ensure that the pelican's beak points forward (maybe left direction?). The pelican's head is at (250,15) but forward direction is rightwards. The beak path goes to the right (x>250). The current path goes to x>250 maybe. The simple triangle above goes from (250,28) to (270,28) to (258,45) to (250,55) to (242,45) to (230,28). This points to the right (x>250). So the beak points forward.
+
+Now, the bird's orientation: the bird is facing forward (to the right). That's fine.
+
+Now, ensure that the pelican's eye coordinates are placed appropriately: eyes at (245,10) and (255,10) are small circles. Might be overlapped.
+
+Now, the bird's legs are missing; not necessary.
+
+Now, final check: The code includes <svg ...> and all elements.
+
+Potential improvements: Add a small background path (sky), maybe a ground line. Add a subtle gradient for sky.
+
+But not required.
+
+Now, ensure that the entire code is within a single HTML file with proper doctype and <html> tag.
+
+Potential issues:
+
+- The <animateTransform> with attributeType rotate inside group with lines: In browsers, the rotate animation will cause the lines to rotate around the origin (cx cy) given. For the wheel spokes, we have from "0 130 80" to "360 130 80". This will rotate the group around (130,80). The lines are defined with absolute coordinates; rotating them will move them around the wheel center. That works.
+
+- However, we need to be careful: The <animateTransform> will animate the transform attribute of the group. The group currently has no transform. That's fine; the rotation will be added.
+
+- The rotate animation will rotate the group and its children. The children have coordinates relative to the SVG coordinate system; after rotation, they will be repositioned.
+
+- However, there may be an issue: The rotation origin is specified in the rotation value as "rotate(angle cx cy)". According to SVG spec, attributeType rotate expects a list of numbers: "rotate(angle [cx cy])". So from="0 130 80" to="360 130 80". That's correct.
+
+- For the wing animation, we used from="-15 0 0" to="15 0 0". That rotates around (0,0) which is the wing center after translation. That's fine.
+
+- For the crank set, we used from="0 0 0" to="360 0 0". That rotates around (0,0) which is the bottom bracket after translation. That's fine.
+
+Now, we need to ensure that the pelican's wings are not overlapping too much with the frame. The wings are at (215,55) and (285,55). The frame top tube is at y=55 between x=150 and 350. So the wings are at the same y as the top tube, overlapping the frame. That's okay; the bird is sitting on the seat and its wings may be near the handlebars.
+
+Alternatively, we could raise the wings a bit higher: maybe at y=50. But it's okay.
+
+Now, we should test the code in a browser. Since we cannot run, we need to double-check for syntax errors.
+
+Check the <svg> tag: <svg viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">. Good.
+
+Check that all tags are properly closed.
+
+List all elements:
+
+- <g id="bicycle">
+    - <g id="frame" stroke="#333" stroke-width="5" fill="none">
+        - <line .../>
+        - <line .../>
+        - <line .../>
+        - <line .../>
+        - <line .../>
+        - <line .../>
+    - </g>
+    - <g id="wheelFront">...</g>
+    - <g id="wheelRear">...</g>
+    - <g id="crank">...</g>
+    - <rect x="225" y="55" width="50" height="10" fill="#666"/>
+- </g>
+
+- <g id="pelican">
+    - <ellipse .../>
+    - <circle .../>
+    - <line .../>
+    - <path .../>
+    - <polygon .../>
+    - <g id="wingL">...</g>
+    - <g id="wingR">...</g>
+    - <circle .../>
+    - <circle .../>
+- </g>
+
+Check the <g id="wingL"> structure:
+
+<g id="wingL">
+    <g transform="translate(215 55)">
+        <g>
+            <ellipse .../>
+            <animateTransform attributeName="transform" attributeType="rotate" from="-15 0 0" to="15 0 0" dur="1.2s" repeatCount="indefinite"/>
+        </g>
+    </g>
+</g>
+
+Works.
+
+Now, the <animateTransform> inside the <g> will animate the transform attribute of that <g>. The <g> currently has no transform attribute; only its parent has translate. So the rotation will be added to the inner group, rotating around its origin (0,0) which is the wing center after translation. Good.
+
+Now, the <animateTransform> for the wheel spokes is inside the <g id="spokesFront"> which has no transform; the rotation will be added to that group. The rotation origin is (130,80). The lines are defined with absolute coordinates; after rotation, they will rotate around (130,80). Good.
+
+Now, the <animateTransform> for the crank set is inside the innermost <g> inside the group with translate (250,80). The rotation will be added to that innermost group. The rotation origin is (0,0) which after translation is bottom bracket. Good.
+
+Now, check the <animateTransform> syntax: attributeName="transform" attributeType="rotate" from="0 130 80" to="360 130 80" dur="2.5s" repeatCount="indefinite". That is correct.
+
+Now, check that we didn't use any undefined IDs.
+
+Now, check that the CSS for body sets background gradient. Use linear-gradient from sky blue to light cyan. That is fine.
+
+Now, check that the <svg> width is set to 100% and height auto. In CSS we set svg { display:block; max-width:100%; height:auto; }. That's fine.
+
+Now, check that the viewBox is 500x200. The bike frame extends from x=100 to x=400 (wheels) and y from 20 (handlebars) to 110 (bottom of wheels). That fits within 500x200.
+
+Now, check that the pelican is at x=250, y around 15-67. That fits.
+
+Now, check that the background gradient covers the entire viewport. The body has height:100vh, and the svg is centered with flex. That should work.
+
+Now, check that the code includes <title> inside <svg>. That's okay.
+
+Now, check that the <defs> is empty; we can remove it or keep it.
+
+Now, check that the file is valid HTML. The <style> block is inside <head>. Good.
+
+Now, check that the <svg> is inside <body>. Good.
+
+Now, check that the code includes proper DOCTYPE and html tags. Yes.
+
+Now, potential issues: The <animateTransform> with attributeType="rotate" may not be supported in all browsers. In Safari, SMIL is not supported. However, we can provide CSS fallback.
+
+We could add CSS keyframes for wheel rotation and apply transform rotate via CSS. But that would require adding classes to groups and using CSS transforms.
+
+Alternatively, we can add a note that the animation uses SMIL and may not work in Safari. But the user didn't ask for cross-browser support. However, we can provide a version that uses CSS for rotation, which is more widely supported.
+
+Let's consider providing a version with CSS animations for wheel rotation and pedal rotation and wing flap.
+
+We can use CSS transforms on groups.
+
+Approach:
+
+- For wheel spokes, we can create a group with class "spokes" and use CSS animation to rotate it. However, CSS transform rotates around the element's center. We need to set transform-box to fill-box to rotate around the element's bounding box. But the element is a group of lines; its bounding box is the wheel area. That may be okay.
+
+- For pedals, we can rotate the crank group.
+
+- For wings, we can rotate the wing group.
+
+We can use CSS keyframes:
+
+@keyframes rotateSpokes {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spokes { animation: rotateSpokes 2.5s linear infinite; }
+
+Similarly for crank: .crank { animation: rotateCrank 2s linear infinite; } @keyframes rotateCrank { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+For wings: .wingL, .wingR { animation: flap 1.2s ease-in-out infinite alternate; } @keyframes flap { 0% { transform: rotate(-15deg); } 100% { transform: rotate(15deg); } }
+
+But we need to ensure the transform origin is at the center of the wheel. For CSS transforms, we can set transform-box: fill-box; transform-origin: center; But the group may have a bounding box that includes the lines; the center of the bounding box is the wheel center if lines are symmetric. That works.
+
+Alternatively, we can use transform-origin: 130px 80px; but that's not dynamic. We can use transform-origin: 50% 50%; and the group is positioned at the wheel center.
+
+Better: For each wheel, we can create a group with transform="translate(130 80)" and then inside it a group with class "spokes". Then CSS animation rotates the inner group around its center (which is the wheel center). That's similar to SMIL approach.
+
+Thus we can replace SMIL with CSS.
+
+Given the complexity, we can provide both: use SMIL for simplicity, but also add CSS fallback.
+
+Alternatively, we can provide a version that uses CSS only.
+
+Given the user likely expects a simple answer, we can provide the SMIL version and note that it works in most browsers except Safari, and provide a CSS fallback if needed.
+
+We can also embed both: keep SMIL and also add CSS keyframes that can be used if SMIL not supported.
+
+But we cannot have both animateTransform and CSS animation simultaneously; they'd conflict. We can conditionally hide SMIL using <foreignObject> or something. Not needed.
+
+Better to provide a version that uses CSS for animation.
+
+Let's attempt to write a CSS-based version.
+
+We'll embed <style> with keyframes.
+
+We'll define:
+
+@keyframes rotateSpokes {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes rotateCrank {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes flapWings {
+  0% { transform: rotate(-15deg); }
+  100% { transform: rotate(15deg); }
+}
+
+We'll add classes:
+
+- For front wheel spokes: <g class="spokes" transform="translate(130 80)">... lines ...</g>. Then CSS: .spokes { animation: rotateSpokes 2.5s linear infinite; }
+
+- For rear wheel spokes: same.
+
+- For crank: <g class="crank" transform="translate(250 80)">... inner group with line and ellipses ...</g>. Then CSS: .crank { animation: rotateCrank 2s linear infinite; }
+
+- For wings: <g class="wingL">... inner group with ellipse ...</g>. Then CSS: .wingL { animation: flapWings 1.2s ease-in-out infinite alternate; } Similarly for wingR.
+
+But we need to ensure that the animation rotates around the correct origin. For .spokes, we set transform-box: fill-box; transform-origin: center; Or we can set transform-origin: 130px 80px; but that is fixed. However, the group is translated to the wheel center; the inner group is at origin. Actually we can have the group with transform="translate(130 80)" and then the child group with class "spokes" that contains the lines. Then CSS animation on .spokes rotates it around its center (0,0) which is the wheel center after translation. That works.
+
+Thus:
+
+<g id="wheelFront">
+    <circle cx="130" cy="80" r="30" fill="none" stroke="#333" stroke-width="4"/>
+    <g transform="translate(0 0)">
+        <g class="spokes">
+            <line .../>
+            <line .../>
+            ...
+        </g>
+    </g>
+</g>
+
+But we need to ensure the .spokes group is at the wheel center. Actually we can set the .spokes group transform="translate(0 0)" but we want it to be at (130,80). So we can set the outer group transform="translate(130 80)" and then inside .spokes group.
+
+Thus:
+
+<g id="wheelFront" transform="translate(130 80)">
+    <circle cx="0" cy="0" r="30" .../>
+    <g class="spokes">
+        <line x1="0" y1="0" x2="30" y2="0"/>
+        ...
+    </g>
+</g>
+
+But the circle's cx and cy are at 0,0 because we translated. That works.
+
+Similarly for rear wheel.
+
+Thus we can use CSS.
+
+Now, for crank:
+
+<g id="crank" transform="translate(250 80)">
+    <g class="crank">
+        <line x1="-10" y1="0" x2="10" y2="0" .../>
+        <ellipse cx="-10" cy="0" rx="5" ry="6" .../>
+        <ellipse cx="10" cy="0" rx="5" ry="6" .../>
+    </g>
+</g>
+
+Then CSS: .crank { animation: rotateCrank 2s linear infinite; }
+
+Now for wings:
+
+<g id="wingL">
+    <g transform="translate(215 55)">
+        <g class="wing">
+            <ellipse cx="0" cy="0" rx="25" ry="12" .../>
+        </g>
+    </g>
+</g>
+
+Then CSS: .wing { animation: flapWings 1.2s ease-in-out infinite alternate; }
+
+Similarly for wingR.
+
+Now we need to define CSS for .spokes, .crank, .wing.
+
+We also need to set transform-box: fill-box; transform-origin: center; to ensure rotation around the element's bounding box. However, for groups, the bounding box is the bounding box of its children. For .spokes, the lines extend from -30 to 30 in x and y, so the bounding box is a square centered at (0,0). So rotating around the center is correct.
+
+Thus CSS:
+
+.spokes,
+.crank,
+.wing {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.spokes {
+    animation: rotateSpokes 2.5s linear infinite;
+}
+
+.crank {
+    animation: rotateCrank 2s linear infinite;
+}
+
+.wing {
+    animation: flapWings 1.2s ease-in-out infinite alternate;
+}
+
+Now, we need to ensure that the CSS animation works for groups. Yes, CSS transforms can be applied to SVG elements, including groups.
+
+Now, we need to ensure that the animation does not interfere with the static transforms. The .spokes group is inside a group with translate; the .spokes group has no transform attribute; the CSS animation adds a transform attribute (rotate). That is fine.
+
+Now, we need to ensure that the CSS animation does not get overridden by any existing transform attribute. Since .spokes group has no transform attribute, it's fine.
+
+Now, we need to ensure that the .crank group also has no transform attribute; it's inside a group with translate; the .crank group will be rotated.
+
+Now, for wings, the .wing group is inside a group with translate; the .wing group has no transform; the CSS animation will rotate it.
+
+Thus we can replace SMIL with CSS.
+
+Now, we need to define the CSS keyframes.
+
+@keyframes rotateSpokes {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes rotateCrank {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes flapWings {
+    0% { transform: rotate(-15deg); }
+    100% { transform: rotate(15deg); }
+}
+
+Now, we need to ensure that the .spokes group rotates smoothly. Use linear timing.
+
+Now, the CSS animation for wings uses alternate to flap back and forth.
+
+Now, we need to ensure that the .spokes group rotates continuously; we can also use linear.
+
+Now, we need to ensure that the .crank rotates continuously.
+
+Now, we need to ensure that the .wing rotates back and forth.
+
+Now, we need to ensure that the CSS animation is applied to the groups.
+
+Now, we need to ensure that the CSS is included in the <style> block.
+
+Now, we need to ensure that the groups have appropriate IDs or classes.
+
+Now, we need to ensure that the code is correct.
+
+Let's rewrite the HTML with CSS animation.
+
+Full code:
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pelican riding a bicycle (SVG animation)</title>
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(to bottom, #87CEEB, #E0F7FA);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+    }
+    svg {
+        display: block;
+        max-width: 100%;
+        height: auto;
+    }
+    .spokes,
+    .crank,
+    .wing {
+        transform-box: fill-box;
+        transform-origin: center;
+    }
+    .spokes {
+        animation: rotateSpokes 2.5s linear infinite;
+    }
+    .crank {
+        animation: rotateCrank 2s linear infinite;
+    }
+    .wing {
+        animation: flapWings 1.2s ease-in-out infinite alternate;
+    }
+    @keyframes rotateSpokes {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    @keyframes rotateCrank {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    @keyframes flapWings {
+        0% { transform: rotate(-15deg); }
+        100% { transform: rotate(15deg); }
+    }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+    <title>Pelican riding a bicycle</title>
+
+    <!-- Bicycle -->
+    <g id="bicycle">
+        <!-- Frame -->
+        <g id="frame" stroke="#333" stroke-width="5" fill="none">
+            <line x1="250" y1="80" x2="150" y2="55"/> <!-- down tube -->
+            <line x1="250" y1="80" x2="350" y2="55"/> <!-- seat tube -->
+            <line x1="150" y1="55" x2="350" y2="55"/> <!-- top tube -->
+            <line x1="250" y1="80" x2="130" y2="80"/> <!-- seatstay -->
+            <line x1="250" y1="80" x2="370" y2="80"/> <!-- chainstay -->
+            <!-- Handlebar -->
+            <line x1="250" y1="30" x2="250" y2="55"/> <!-- seat post -->
+            <line x1="250" y1="30" x2="230" y2="20"/> <!-- handlebar left -->
+            <line x1="250" y1="30" x2="270" y2="20"/> <!-- handlebar right -->
+        </g>
+
+        <!-- Front wheel -->
+        <g id="wheelFront" transform="translate(130 80)">
+            <circle cx="0" cy="0" r="30" fill="none" stroke="#333" stroke-width="4"/>
+            <g class="spokes">
+                <line x1="0" y1="0" x2="30" y2="0"/>
+                <line x1="0" y1="0" x2="0" y2="30"/>
+                <line x1="0" y1="0" x2="-30" y2="0"/>
+                <line x1="0" y1="0" x2="0" y2="-30"/>
+            </g>
+        </g>
+
+        <!-- Rear wheel -->
+        <g id="wheelRear" transform="translate(370 80)">
+            <circle cx="0" cy="0" r="30" fill="none" stroke="#333" stroke-width="4"/>
+            <g class="spokes">
+                <line x1="0" y1="0" x2="30" y2="0"/>
+                <line x1="0" y1="0" x2="0" y2="30"/>
+                <line x1="0" y1="0" x2="-30" y2="0"/>
+                <line x1="0" y1="0" x2="0" y2="-30"/>
+            </g>
+        </g>
+
+        <!-- Crank set (pedals) -->
+        <g id="crank" transform="translate(250 80)">
+            <g class="crank">
+                <line x1="-10" y1="0" x2="10" y2="0" stroke="#333" stroke-width="3"/>
+                <ellipse cx="-10" cy="0" rx="5" ry="6" fill="#333"/>
+                <ellipse cx="10" cy="0" rx="5" ry="6" fill="#333"/>
+            </g>
+        </g>
+
+        <!-- Seat -->
+        <rect x="225" y="55" width="50" height="10" fill="#666"/>
+    </g>
+
+    <!-- Pelican -->
+    <g id="pelican">
+        <!-- Body -->
+        <ellipse cx="250" cy="45" rx="38" ry="22" fill="#ffcc66" stroke="#ff9966" stroke-width="2"/>
+        <!-- Head -->
+        <circle cx="250" cy="15" r="13" fill="#ffcc66" stroke="#ff9966" stroke-width="2"/>
+        <!-- Neck -->
+        <line x1="250" y1="28" x2="250" y2="35" stroke="#ff9966" stroke-width="2"/>
+        <!-- Beak -->
+        <path d="M250 28 L270 28 L258 45 L250 55 L242 45 L230 28 Z" fill="#ff9966"/>
+        <!-- Tail -->
+        <polygon points="210,55 250,70 290,55" fill="#ffcc66" stroke="#ff9966" stroke-width="2"/>
+        <!-- Left wing -->
+        <g id="wingL">
+            <g transform="translate(215 55)">
+                <g class="wing">
+                    <ellipse cx="0" cy="0" rx="25" ry="12" fill="#ffcc66" stroke="#ff9966" stroke-width="2"/>
+                </g>
+            </g>
+        </g>
+        <!-- Right wing -->
+        <g id="wingR">
+            <g transform="translate(285 55)">
+                <g class="wing">
+                    <ellipse cx="0" cy="0" rx="25" ry="12" fill="#ffcc66" stroke="#ff9966" stroke-width="2"/>
+                </g>
+            </g>
+        </g>
+        <!-- Eyes -->
+        <circle cx="245" cy="10" r="2" fill="black"/>
+        <circle cx="255" cy="10" r="2" fill="black"/>
+    </g>
+</svg>
+</body>
+</html>
