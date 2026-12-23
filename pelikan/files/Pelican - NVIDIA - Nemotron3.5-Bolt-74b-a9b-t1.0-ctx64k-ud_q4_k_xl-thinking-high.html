@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pelican on a Bicycle</title>
+    <style>
+        body {
+            margin: 0;
+            background: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        svg {
+            max-width: 100%;
+            max-height: 80vh;
+            display: block;
+        }
+        
+        /* Animate the entire bike across the screen */
+        #rider {
+            animation: ride 15s linear infinite;
+        }
+        
+        /* Make the wheels spin */
+        .wheel {
+            transform-origin: 50% 50%;
+            animation: spin 0.2s linear infinite;
+        }
+        
+        /* Flap the pelican's wing */
+        #wing {
+            transform-origin: -5px 10px;
+            animation: flap 0.5s ease-in-out infinite alternate;
+        }
+        
+        /* Bob the pelican's body up and down */
+        #pelican-body {
+            animation: bob 1.2s ease-in-out infinite alternate;
+            transform-origin: 50% 50%;
+        }
+        
+        @keyframes ride {
+            from { transform: translateX(-250px); }
+            to { transform: translateX(900px); }
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes flap {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(-18deg); }
+        }
+        
+        @keyframes bob {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-3px); }
+        }
+    </style>
+</head>
+<body>
+    <svg viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+        <!-- Sky Background -->
+        <rect width="800" height="400" fill="#e3f2fd"/>
+        
+        <!-- Ground -->
+        <line x1="0" y1="320" x2="800" y2="320" stroke="#81c7c4" stroke-width="8" stroke-linecap="round"/>
+        
+        <!-- Rider and Bike Group -->
+        <g id="rider">
+            <!-- Back Wheel -->
+            <g class="wheel" transform="translate(60, 280)">
+                <circle r="40" fill="none" stroke="#37474f" stroke-width="6" stroke-linecap="round"/>
+                <circle r="3" fill="#37474f"/>
+                <line x1="0" y1="-35" x2="0" y2="35" stroke="#37474f" stroke-width="1" opacity="0.3"/>
+                <line x1="-35" y1="0" x2="35" y2="0" stroke="#37474f" stroke-width="1" opacity="0.3"/>
+            </g>
+            
+            <!-- Front Wheel -->
+            <g class="wheel" transform="translate(160, 280)">
+                <circle r="40" fill="none" stroke="#37474f" stroke-width="6" stroke-linecap="round"/>
+                <circle r="3" fill="#37474f"/>
+                <line x1="0" y1="-35" x2="0" y2="35" stroke="#37474f" stroke-width="1" opacity="0.3"/>
+                <line x1="-35" y1="0" x2="35" y2="0" stroke="#37474f" stroke-width="1" opacity="0.3"/>
+            </g>
+            
+            <!-- Bike Frame -->
+            <path d="M 60 240 L 100 240 L 100 150" fill="none" stroke="#5d4037" stroke-width="6" stroke-linecap="round"/>
+            <path d="M 60 240 L 140 190" fill="none" stroke="#5d4037" stroke-width="6" stroke-linecap="round"/>
+            <path d="M 140 190 L 160 280" fill="none" stroke="#5d4037" stroke-width="6" stroke-linecap="round"/>
+            <ellipse cx="100" cy="150" rx="14" ry="7" fill="#6d4c41"/>
+            
+            <!-- Handlebars -->
+            <path d="M 140 190 L 120 170 L 150 175" fill="none" stroke="#5d4037" stroke-width="4" stroke-linecap="round"/>
+            
+            <!-- Pelican -->
+            <g id="pelican" transform="translate(95, 130)">
+                <!-- Body -->
+                <ellipse id="pelican-body" cx="0" cy="10" rx="22" ry="14" fill="#eceff1"/>
+                
+                <!-- Neck -->
+                <path d="M 15 5 Q 25 0 35 2" fill="none" stroke="#eceff1" stroke-width="6" stroke-linecap="round"/>
+                
+                <!-- Head -->
+                <ellipse cx="38" cy="4" rx="6" ry="7" fill="#eceff1"/>
+                
+                <!-- Beak -->
+                <path d="M 42 -2 Q 65 -10 65 10 Q 55 15 42 2 Z" fill="#ffb74d"/>
+                <path d="M 42 2 Q 58 5 58 8" fill="none" stroke="#e65100" stroke-width="2" stroke-linecap="round"/>
+                
+                <!-- Eye -->
+                <circle cx="40" cy="2" r="1" fill="#212121"/>
+                
+                <!-- Wing -->
+                <path id="wing" d="M -5 10 Q -20 5 -10 15 Q -5 20 -5 10 Z" fill="#cfd8dc"/>
+                
+                <!-- Legs -->
+                <line x1="-5" y1="24" x2="-5" y2="36" stroke="#5d4037" stroke-width="3" stroke-linecap="round"/>
+                <line x1="5" y1="24" x2="5" y2="36" stroke="#5d4037" stroke-width="3" stroke-linecap="round"/>
+            </g>
+        </g>
+    </svg>
+</body>
+</html>

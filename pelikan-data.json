@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-05T13:18:38.116749+00:00",
+  "generated_at": "2026-12-23T06:18:25.312346+00:00",
   "prompt": "animated svg of a pelican riding a bicycle in a single html file",
-  "card_count": 33,
+  "card_count": 43,
   "entries": [
     {
       "filename": "Pelican - Alibaba - Qwen4-35b-a3b-t0.7-ctx64k-oQ4e-oMLX-MTP-thinking-off-neutest.html",
@@ -144,6 +144,20 @@
       "release_ts": 1792022400.0
     },
     {
+      "filename": "Pelican - NVIDIA - Nemotron3.5-Bolt-74b-a9b-t1.0-ctx64k-ud_q4_k_xl-thinking-high.html",
+      "title": "Nemotron 3.5 Bolt - High Thinking - Local",
+      "dashboard_title": "Nemotron 3.5 Bolt - High Thinking - Local",
+      "manufacturer": "NVIDIA",
+      "modell": "nemotron-bolt-74b",
+      "origin": "local",
+      "release_month": "10/2026",
+      "wall_runtime_label": "14:19 min",
+      "param_line": "t 1.0 · ctx 64k · Q4_K_XL · 74B",
+      "mtime": 1797984263.668788,
+      "bytes": 5105,
+      "release_ts": 1792022400.0
+    },
+    {
       "filename": "Pelican - Google - Argon high - Cursor.html",
       "title": "Gemini 4 Argon - High Thinking - Chat",
       "dashboard_title": "Gemini 4 Argon - High Thinking - Chat",
@@ -270,6 +284,20 @@
       "release_ts": 1788393600.0
     },
     {
+      "filename": "Pelican - IFM - K2-Horizon-36B-A4B-t1.0-ctx64k-q4_k_m-thinking-high.html",
+      "title": "K2 Horizon - High Thinking - Local",
+      "dashboard_title": "K2 Horizon - High Thinking - Local",
+      "manufacturer": "IFM",
+      "modell": "k2-horizon",
+      "origin": "local",
+      "release_month": "09/2026",
+      "wall_runtime_label": "1:28:03 h",
+      "param_line": "t 1.0 · ctx 64k · Q4_K_M · 36B",
+      "mtime": 1797983360.2714438,
+      "bytes": 27297,
+      "release_ts": 1788393600.0
+    },
+    {
       "filename": "Pelican - Google - Gemini 3.8 Flash high - Cursor.html",
       "title": "Gemini 3.8 Flash - High Thinking - Chat",
       "dashboard_title": "Gemini 3.8 Flash - High Thinking - Chat",
@@ -284,17 +312,31 @@
       "release_ts": 1788307200.0
     },
     {
-      "filename": "Pelican - Alibaba - Qwen 3.8-27b-t1.0-ctx64k-q4_k_xl.html",
+      "filename": "Pelican - Alibaba - Qwen3.8-27b-t1.0-ctx32k-MTPLX-FP16-thinking-off.html",
       "title": "Qwen 3.8 - No Thinking - Local",
       "dashboard_title": "Qwen 3.8 - No Thinking - Local",
       "manufacturer": "Alibaba",
       "modell": "qwen3.8",
       "origin": "local",
       "release_month": "08/2026",
-      "wall_runtime_label": "9:17 min",
-      "param_line": "t 1.0 · ctx 64k · Q4_K_XL · 27B",
-      "mtime": 1795516372.4713802,
-      "bytes": 7503,
+      "wall_runtime_label": "11:38 min",
+      "param_line": "t 1.0 · ctx 32k · 27B",
+      "mtime": 1797973726.5939565,
+      "bytes": 24547,
+      "release_ts": 1786665600.0
+    },
+    {
+      "filename": "Pelican - Alibaba - Qwen3.8-27b-t1.0-ctx32k-MTPLX-FP16-thinking-high.html",
+      "title": "Qwen 3.8 - High Thinking - Local",
+      "dashboard_title": "Qwen 3.8 - High Thinking - Local",
+      "manufacturer": "Alibaba",
+      "modell": "qwen3.8",
+      "origin": "local",
+      "release_month": "08/2026",
+      "wall_runtime_label": "8:36 min",
+      "param_line": "t 1.0 · ctx 32k · 27B",
+      "mtime": 1797974319.9064035,
+      "bytes": 7105,
       "release_ts": 1786665600.0
     },
     {
@@ -368,6 +410,20 @@
       "release_ts": 1776384000.0
     },
     {
+      "filename": "Pelican - Alibaba - Qwen 3.6-35b-a3b-t1.0-ctx64k-q4_k_xl-thinking-high.html",
+      "title": "Qwen 3.6 - High Thinking - Local",
+      "dashboard_title": "Qwen 3.6 - High Thinking - Local",
+      "manufacturer": "Alibaba",
+      "modell": "qwen3.6",
+      "origin": "local",
+      "release_month": "04/2026",
+      "wall_runtime_label": "2:06 min",
+      "param_line": "t 1.0 · ctx 64k · Q4_K_XL · 35B",
+      "mtime": 1798005091.9417894,
+      "bytes": 16543,
+      "release_ts": 1776384000.0
+    },
+    {
       "filename": "Pelican - Google - Gemma4-26b-a4b-t1.0-ctx64k-q4_k_xl.html",
       "title": "Gemma 4 26B - No Thinking - Local",
       "dashboard_title": "Gemma 4 26B - No Thinking - Local",
@@ -382,6 +438,20 @@
       "release_ts": 1774915200.0
     },
     {
+      "filename": "Pelican - Google - Gemma4-26b-a4b-t1.0-ctx64k-q4_k_xl-thinking-high.html",
+      "title": "Gemma 4 26B - High Thinking - Local",
+      "dashboard_title": "Gemma 4 26B - High Thinking - Local",
+      "manufacturer": "Google",
+      "modell": "gemma4",
+      "origin": "local",
+      "release_month": "03/2026",
+      "wall_runtime_label": "54 s",
+      "param_line": "t 1.0 · ctx 64k · Q4_K_XL · 26B",
+      "mtime": 1797977628.361982,
+      "bytes": 5584,
+      "release_ts": 1774915200.0
+    },
+    {
       "filename": "Pelican - Google - Gemma4-31b-it-t1.0-ctx64k-ud_q4_k_xl.html",
       "title": "Gemma 4 31B - No Thinking - Local",
       "dashboard_title": "Gemma 4 31B - No Thinking - Local",
@@ -393,6 +463,20 @@
       "param_line": "t 1.0 · ctx 64k · Q4_K_XL · 31B",
       "mtime": 1795522412.5575633,
       "bytes": 4646,
+      "release_ts": 1774915200.0
+    },
+    {
+      "filename": "Pelican - Google - Gemma4-31b-it-t1.0-ctx64k-q4_k_m-thinking-high.html",
+      "title": "Gemma 4 31B - High Thinking - Local",
+      "dashboard_title": "Gemma 4 31B - High Thinking - Local",
+      "manufacturer": "Google",
+      "modell": "gemma4",
+      "origin": "local",
+      "release_month": "03/2026",
+      "wall_runtime_label": "6:34 min",
+      "param_line": "t 1.0 · ctx 64k · Q4_K_M · 31B",
+      "mtime": 1797978049.3180897,
+      "bytes": 5353,
       "release_ts": 1774915200.0
     },
     {
@@ -464,6 +548,62 @@
       "mtime": 1795524266.4649363,
       "bytes": 1951,
       "release_ts": 1750377600.0
+    },
+    {
+      "filename": "Pelican - TML - Inkling-2-Mini-t1.0-ctx64k-MTPLX-FP16-thinking-off.html",
+      "title": "Inkling 2 Mini - No Thinking - Local",
+      "dashboard_title": "Inkling 2 Mini - No Thinking - Local",
+      "manufacturer": "TML",
+      "modell": "chat-1.0",
+      "origin": "local",
+      "release_month": "",
+      "wall_runtime_label": "1:55 min",
+      "param_line": "t 1.0 · ctx 64k",
+      "mtime": 1797974575.0040166,
+      "bytes": 8837,
+      "release_ts": null
+    },
+    {
+      "filename": "Pelican - TML - Inkling-2-Mini-t1.0-ctx64k-MTPLX-FP16-thinking-high.html",
+      "title": "Inkling 2 Mini - High Thinking - Local",
+      "dashboard_title": "Inkling 2 Mini - High Thinking - Local",
+      "manufacturer": "TML",
+      "modell": "chat-1.0",
+      "origin": "local",
+      "release_month": "",
+      "wall_runtime_label": "2:56 min",
+      "param_line": "t 1.0 · ctx 64k",
+      "mtime": 1797974838.9841337,
+      "bytes": 9596,
+      "release_ts": null
+    },
+    {
+      "filename": "Pelican - Meta - Muse-Glimmer-1.5-30b-t1.0-ctx64k-int4-dflash-thinking-off.html",
+      "title": "Muse Glimmer 1.5 - No Thinking - Local",
+      "dashboard_title": "Muse Glimmer 1.5 - No Thinking - Local",
+      "manufacturer": "Meta",
+      "modell": "chat-1.5",
+      "origin": "local",
+      "release_month": "",
+      "wall_runtime_label": "26:26 min",
+      "param_line": "t 1.0 · ctx 64k · 30B",
+      "mtime": 1798006705.3123457,
+      "bytes": 214,
+      "release_ts": null
+    },
+    {
+      "filename": "Pelican - Meta - Muse-Glimmer-1.5-30b-t1.0-ctx64k-int4-dflash-thinking-high.html",
+      "title": "Muse Glimmer 1.5 - High Thinking - Local",
+      "dashboard_title": "Muse Glimmer 1.5 - High Thinking - Local",
+      "manufacturer": "Meta",
+      "modell": "chat-1.5",
+      "origin": "local",
+      "release_month": "",
+      "wall_runtime_label": "19:45 min",
+      "param_line": "t 1.0 · ctx 64k · 30B",
+      "mtime": 1797976331.5076272,
+      "bytes": 14859,
+      "release_ts": null
     }
   ]
 }
