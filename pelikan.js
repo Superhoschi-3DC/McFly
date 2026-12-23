@@ -581,6 +581,19 @@ document.addEventListener('DOMContentLoaded', function(){
     return compareReleaseTiebreak(a, b);
   }
 
+  function likeCount(item) {
+    const bar = item.querySelector('.pelikan-item-votes');
+    if (!bar) return 0;
+    return Number(bar.dataset.like || '0') || 0;
+  }
+
+  function compareByLikes(a, b) {
+    const la = likeCount(a);
+    const lb = likeCount(b);
+    if (la !== lb) return lb - la;
+    return compareReleaseTiebreak(a, b);
+  }
+
   function refitVisibleLivePreviews() {
     const run = () => {
       board.querySelectorAll('.pelikan-item:not(.hidden) .pelikan-live[data-loaded="1"]').forEach((iframe) => {
@@ -612,8 +625,9 @@ document.addEventListener('DOMContentLoaded', function(){
     });
     const visible = items.filter(el => !el.classList.contains('hidden'));
 
-    if (sortMode === 'release') {
-      const group = [...visible].sort(compareByRelease);
+    if (sortMode === 'release' || sortMode === 'likes') {
+      const cmp = sortMode === 'likes' ? compareByLikes : compareByRelease;
+      const group = [...visible].sort(cmp);
       const section = makeSection('all', 'Alle Modelle');
       const row = section.querySelector('.pelikan-row');
       group.forEach(el => row.appendChild(el));
