@@ -1251,3 +1251,10 @@ body.pelikan-page .pelikan-fs-close{position:relative;z-index:1;}
 .pelikan-item-origin-row{margin-top:4px;}
 .pelikan-item-origin-row .pelikan-item-release{margin:0;margin-left:auto;flex:0 0 auto;text-align:right;white-space:nowrap;}
 .pelikan-item-release.is-empty{visibility:hidden;}
+.timeline-note .timeline-segment {
+  display: block;
+}
+
+.timeline-note .timeline-segment + .timeline-segment {
+  margin-top: 0.35rem;
+}
