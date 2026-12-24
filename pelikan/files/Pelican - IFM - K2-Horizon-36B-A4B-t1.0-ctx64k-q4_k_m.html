@@ -168,7 +168,7 @@
             requestAnimationFrame(animate);
         }
         
-        animate();
+        if (!/[?&]pelikanGallery=1(?:&|$)/.test(location.search)) animate();
     </script>
 </body>
 </html>

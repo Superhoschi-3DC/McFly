@@ -341,6 +341,11 @@ document.addEventListener('DOMContentLoaded', function(){
           ].join('');
           (doc.head || doc.documentElement).appendChild(st);
         }
+        const sceneSvg = sceneEl.querySelector('svg');
+        if (sceneSvg) {
+          sceneSvg.removeAttribute('transform');
+          sceneSvg.style.transform = 'none';
+        }
         sceneEl.dataset.pelikanScenePrepared = '1';
       }
       function measureSceneContentBox(sceneEl) {
@@ -638,6 +643,25 @@ document.addEventListener('DOMContentLoaded', function(){
           }
           return;
         }
+        const sceneSvg = sceneWrap.querySelector('svg');
+        if (sceneSvg) {
+          previewMeetSvg(sceneSvg);
+          const nat = svgNaturalSize(sceneSvg);
+          const fit = containFit(nat.w, nat.h);
+          const dw = Math.round(nat.w * fit);
+          const dh = Math.round(nat.h * fit);
+          sceneWrap.style.width = dw + 'px';
+          sceneWrap.style.height = dh + 'px';
+          sceneWrap.style.transform = 'none';
+          sceneWrap.style.overflow = 'hidden';
+          sceneSvg.style.display = 'block';
+          sceneSvg.style.width = dw + 'px';
+          sceneSvg.style.height = dh + 'px';
+          sceneSvg.style.transform = 'none';
+          sceneSvg.style.setProperty('max-width', 'none', 'important');
+          sceneSvg.style.setProperty('max-height', 'none', 'important');
+          return;
+        }
         const sw = Math.max(sceneWrap.scrollWidth, sceneWrap.offsetWidth, 1);
         const sh = Math.max(sceneWrap.scrollHeight, sceneWrap.offsetHeight, 1);
         const sceneFit = containFit(sw, sh);
@@ -678,7 +702,17 @@ document.addEventListener('DOMContentLoaded', function(){
         unwrapFitHost();
         fitIframeRoot();
         centerBody();
-        applyFluidSvg(loneSvg, { tighten: false });
+        previewMeetSvg(loneSvg);
+        const loneNat = svgNaturalSize(loneSvg);
+        const loneFit = containFit(loneNat.w, loneNat.h);
+        const ldw = Math.round(loneNat.w * loneFit);
+        const ldh = Math.round(loneNat.h * loneFit);
+        loneSvg.style.display = 'block';
+        loneSvg.style.width = ldw + 'px';
+        loneSvg.style.height = ldh + 'px';
+        loneSvg.style.transform = 'none';
+        loneSvg.style.setProperty('max-width', 'none', 'important');
+        loneSvg.style.setProperty('max-height', 'none', 'important');
         return;
       }
       let host = doc.getElementById('pelikan-fit-host');
@@ -1019,7 +1053,8 @@ document.addEventListener('DOMContentLoaded', function(){
           iframe.addEventListener('load', () => afterIframePaint(iframe, wrap, finish), { once: true });
         }
         iframe.addEventListener('error', finish, { once: true });
-        iframe.src = src;
+        const join = src.indexOf('?') >= 0 ? '&' : '?';
+        iframe.src = src + join + 'pelikanGallery=1';
         return;
       }
       inflight = null;
