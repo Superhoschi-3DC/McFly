@@ -60,14 +60,15 @@
       padding: 0;
       border: 1px solid var(--line);
       border-top: 2px solid rgba(249,115,22,.45);
-      border-radius: 0;
-      background: var(--panel);
+      border-radius: 12px;
+      background: #102848;
+      overflow: hidden;
     }
     .mk26 .comparison-preselection > summary {
       list-style: none;
       font-size: 13px;
       line-height: normal;
-      background: rgba(249,115,22,.12);
+      background: #102848;
     }
     .mk26 .comparison-preselection > summary::-webkit-details-marker { display: none; }
     .mk26 .comparison-preselection > summary::before { content: none; display: none; }
@@ -80,6 +81,10 @@
       gap: 14px;
       min-width: 0;
       font-size: 13px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #102848;
     }
     .mk26 .preselection-tool-group { display: grid; gap: 10px; min-width: 0; }
     .mk26 .preselection-tool-group + .preselection-tool-group { border-top: 1px solid var(--line); padding-top: 12px; }
@@ -113,7 +118,13 @@
     }
     .mk26 .preselection-options { display: contents; }
     .mk26 .preselection-stack { display: grid; align-content: start; gap: 14px; min-width: 0; }
-    .mk26 .preselection-group { min-width: 0; }
+    .mk26 .preselection-group {
+      min-width: 0;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #102848;
+    }
     .mk26 .preselection-group h3 {
       margin: 0 0 6px;
       font-size: 12px;
@@ -308,7 +319,7 @@
     }
     .mk26 .matrix-group-row td {
       padding: 0;
-      background: rgba(249,115,22,.12);
+      background: #102848;
       border-top: 2px solid rgba(249,115,22,.45);
     }
     .mk26 .matrix-group-toggle {
@@ -480,19 +491,21 @@
       overflow-x: hidden;
       overflow-y: hidden;
       border: 1px solid var(--line);
-      background: var(--panel);
+      background: #102848;
+      border-radius: 0 0 12px 12px;
     }
     .mk26 .collapse-section[data-dashboard-details-key="comparison"] { overflow: clip; }
     .mk26 .matrix-wrap table {
       overflow: hidden;
       border: 0;
       border-collapse: collapse;
-      border-radius: 0;
+      border-radius: 12px;
       border-spacing: 0;
       table-layout: fixed;
       width: 100%;
       max-width: 100%;
       box-sizing: border-box;
+      background: #102848;
     }
     .mk26 .matrix-wrap .model-select-cell select { min-width: 0; }
     .mk26 .matrix-wrap th:first-child, .mk26 .matrix-wrap td:first-child {
@@ -655,8 +668,11 @@ body.mk26-page .card,
 .mk26 #matrixTable .matrix-badges {
   overflow-wrap: anywhere;
 }
-.mk26 .table-wrap.matrix-wrap {
-  border-radius: 0 0 12px 12px;
+.mk26 .matrix-select-bar + .table-wrap.matrix-wrap {
+  border-top: 0;
+}
+.mk26 #matrixTable tbody td {
+  background: #102848;
 }
 .mk26 a { color: #fdba74; }
 .mk26 button, .mk26 select {
