@@ -1251,6 +1251,10 @@ body.pelikan-page .pelikan-fs-close{position:relative;z-index:1;}
   display: block;
 }
 
+.timeline-note .timeline-segment strong {
+  display: block;
+}
+
 .timeline-note .timeline-segment + .timeline-segment {
   margin-top: 0.35rem;
 }
