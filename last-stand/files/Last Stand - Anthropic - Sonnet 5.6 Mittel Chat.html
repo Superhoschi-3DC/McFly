@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<!-- Last Stand zip import: last-stand(Sonnet5.6 Mittel Chat).zip | bundled from last-stand/index.html -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Last Stand</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#090b12;color:#f3ead8;font-family:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif}
+#game{position:relative;height:100%;height:100dvh;max-width:56.25vh;min-width:min(100%,360px);margin:auto;overflow:hidden;touch-action:none}
+canvas{width:100%;height:100%;display:block;cursor:crosshair}
+button{font:700 18px sans-serif;font-family:inherit;color:inherit;border:2px solid #ffb23e;background:#171b2a;border-radius:6px;padding:12px;cursor:pointer}
+#hud{position:absolute;top:env(safe-area-inset-top);left:0;right:0;display:flex;gap:12px;align-items:center;padding:10px;font-size:18px;pointer-events:none}
+#hud b{display:block}
+#hp{flex:1;height:12px;border:2px solid #f3ead8;border-radius:3px}
+#hp i{display:block;height:100%;background:#ffb23e}
+#pause{pointer-events:auto;width:44px;height:44px;padding:0}
+#reload{position:absolute;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));min-width:104px}
+#overlay{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:28px;text-align:center;background:#090b12d9}
+#overlay[hidden]{display:none}
+h1{font:900 clamp(48px,16vw,76px)/.9 Impact,"Arial Narrow",sans-serif;color:#ffb23e;text-shadow:4px 5px 0 #8e1f24;transform:rotate(-4deg);margin-bottom:20px}
+h2{font-size:30px}
+#overlay button small{display:block;font-weight:400;font-size:15px;opacity:.8;margin-top:3px}
+
+</style>
+</head>
+<body>
+<main id="game">
+  <canvas id="c"></canvas>
+  <header id="hud">
+    <div><b id="wave"></b><span id="score"></span></div>
+    <div id="hp"><i></i></div>
+    <button id="pause" aria-label="Pause">II</button>
+  </header>
+  <button id="reload"></button>
+  <section id="overlay"></section>
+</main>
+<script>
+const Sound = (() => {
+  let ac;
+  function tone(freq, end, dur, type, vol) {
+    if (!ac) return;
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    o.frequency.exponentialRampToValueAtTime(end, t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(ac.destination);
+    o.start(t);
+    o.stop(t + dur);
+  }
+  return {
+    unlock() {
+      const A = window.AudioContext || window.webkitAudioContext;
+      if (!ac && A) ac = new A();
+      if (ac) ac.resume();
+    },
+    shot: () => tone(220, 40, 0.09, 'square', 0.07),
+    hit: () => tone(130, 60, 0.06, 'triangle', 0.12),
+    die: () => tone(190, 30, 0.25, 'sawtooth', 0.08),
+    reload: () => tone(400, 800, 0.08, 'square', 0.04),
+    hurt: () => tone(80, 30, 0.2, 'sawtooth', 0.18),
+    wave: () => tone(220, 660, 0.5, 'triangle', 0.12)
+  };
+})();
+
+</script>
+<script>
+// r = Größe, speed = Pixel/s, dmg = Schaden pro Angriff, from = erste Welle
+const TYPES = {
+  walker:  { hp: 40,  speed: 30, r: 16, dmg: 6,  pts: 10, skin: '#86a86b', shirt: '#4c5a70', from: 1, weight: 6 },
+  runner:  { hp: 24,  speed: 70, r: 12, dmg: 4,  pts: 15, skin: '#d6b36a', shirt: '#a33a32', from: 2, weight: 3 },
+  spitter: { hp: 50,  speed: 28, r: 15, dmg: 5,  pts: 25, skin: '#b98ad0', shirt: '#3d6b52', from: 3, weight: 2 },
+  tank:    { hp: 190, speed: 17, r: 27, dmg: 18, pts: 50, skin: '#6f8f86', shirt: '#57463a', from: 4, weight: 1 }
+};
+
+const UPGRADES = [
+  ['Hohlspitzmunition', '+30 % Schaden', s => s.damage *= 1.3],
+  ['Leichter Abzug', '+20 % Feuerrate', s => s.delay /= 1.2],
+  ['Trommelmagazin', '+6 Schuss im Magazin', s => s.mag += 6],
+  ['Schnelle Hände', '25 % schneller nachladen', s => s.reload *= 0.75],
+  ['Durchschlag', 'Kugeln treffen 1 Zombie mehr', s => s.pierce++],
+  ['Doppellauf', '+1 Kugel pro Schuss, je etwas schwächer', s => { s.shots++; s.damage *= 0.8; }],
+  ['Zielfernrohr', '+15 % Chance auf dreifachen Schaden', s => s.crit += 0.15],
+  ['Mannstopper', 'Treffer stoßen stärker zurück', s => s.knock += 5],
+  ['Verstärkte Barrikade', '+40 maximal und sofort repariert', s => { s.maxHp += 40; s.hp += 40; }],
+  ['Reparaturtrupp', 'Barrikade vollständig reparieren', s => s.hp = s.maxHp]
+];
+
+</script>
+<script>
+const W = 360;
+let H = 640, G;
+const rand = (a, b) => a + Math.random() * (b - a);
+const barY = () => H - 112;
+const gunY = () => H - 62;
+
+function newGame() {
+  G = {
+    state: 'play', wave: 0, score: 0, time: 0,
+    s: { damage: 20, delay: 0.22, mag: 12, reload: 1.3, pierce: 0, shots: 1, crit: 0.05, knock: 5, hp: 100, maxHp: 100 },
+    ammo: 12, reloading: 0, cool: 0, firing: false,
+    aim: { x: W / 2, y: H / 3 }, angle: -Math.PI / 2,
+    zombies: [], bullets: [], spit: [], parts: [], texts: [], stains: [],
+    shake: 0, flash: 0, recoil: 0, hurt: 0, banner: 0
+  };
+  nextWave();
+}
+
+function nextWave() {
+  G.wave++;
+  G.queue = 5 + G.wave * 3;
+  G.spawnIn = 1;
+  G.banner = 2;
+  G.ammo = G.s.mag;
+  G.reloading = 0;
+  G.firing = false;
+  G.state = 'play';
+  Sound.wave();
+}
+
+function spawn() {
+  const pool = Object.keys(TYPES).filter(k => TYPES[k].from <= G.wave);
+  let pick = Math.random() * pool.reduce((n, k) => n + TYPES[k].weight, 0);
+  const kind = pool.find(k => (pick -= TYPES[k].weight) <= 0) || 'walker';
+  const t = TYPES[kind], hp = t.hp * (1 + 0.16 * (G.wave - 1));
+  G.zombies.push({
+    ...t, kind, hp, max: hp, x: rand(30, W - 30), y: -30,
+    speed: t.speed * rand(0.85, 1.15) * Math.min(1.6, 1 + G.wave * 0.03),
+    phase: rand(0, 7), hit: 0, attack: 0.5, cool: 1.5
+  });
+}
+
+function reload() {
+  if (G.state !== 'play' || G.reloading > 0 || G.ammo >= G.s.mag) return;
+  G.reloading = G.s.reload;
+  Sound.reload();
+}
+
+function shoot() {
+  const s = G.s;
+  G.ammo--;
+  G.cool = s.delay;
+  G.recoil = 1;
+  G.flash = 0.05;
+  G.shake = Math.max(G.shake, 2);
+  for (let i = 0; i < s.shots; i++) {
+    const a = G.angle + (i - (s.shots - 1) / 2) * 0.09 + rand(-0.015, 0.015);
+    G.bullets.push({
+      x: W / 2 + Math.cos(a) * 30, y: gunY() + Math.sin(a) * 30,
+      vx: Math.cos(a) * 900, vy: Math.sin(a) * 900, pierce: s.pierce, seen: new Set()
+    });
+  }
+  G.parts.push({ x: W / 2 + 6, y: gunY(), vx: rand(60, 130), vy: rand(-160, -80), life: 0.5, color: '#e8b84a', size: 3 });
+  Sound.shot();
+}
+
+function burst(x, y, color, n) {
+  for (let i = 0; i < n; i++)
+    G.parts.push({ x, y, vx: rand(-110, 110), vy: rand(-160, 60), life: rand(0.2, 0.6), color, size: rand(2, 5) });
+}
+
+function label(x, y, text, color) {
+  G.texts.push({ x, y, text, color, life: 0.7 });
+}
+
+function damage(z, head) {
+  const crit = Math.random() < G.s.crit;
+  const d = G.s.damage * (head ? 2 : 1) * (crit ? 3 : 1);
+  z.hp -= d;
+  z.hit = 0.1;
+  z.y -= G.s.knock * (z.kind === 'tank' ? 0.2 : 1);
+  label(z.x + rand(-8, 8), z.y - z.r * 2, Math.round(d) + (head ? ' Kopf!' : ''), crit || head ? '#ffd23e' : '#fff');
+  burst(z.x, z.y - (head ? z.r : 0), '#b3242c', head ? 10 : 5);
+  Sound.hit();
+  if (z.hp > 0) return;
+  G.score += z.pts;
+  G.stains.push({ x: z.x, y: z.y + z.r * 0.6, r: z.r, life: 8 });
+  burst(z.x, z.y, z.skin, 12);
+  burst(z.x, z.y, '#7d1820', 14);
+  G.shake = Math.max(G.shake, z.kind === 'tank' ? 10 : 3);
+  Sound.die();
+}
+
+function hurt(dmg) {
+  G.s.hp -= dmg;
+  G.hurt = 0.3;
+  G.shake = 8;
+  Sound.hurt();
+}
+
+function update(dt) {
+  G.time += dt;
+  for (const k of ['flash', 'hurt', 'banner']) G[k] = Math.max(0, G[k] - dt);
+  G.recoil = Math.max(0, G.recoil - dt * 9);
+  G.shake = Math.max(0, G.shake - dt * 30);
+  G.cool -= dt;
+
+  if (G.firing) G.angle = Math.atan2(Math.min(G.aim.y, gunY() - 30) - gunY(), G.aim.x - W / 2);
+  if (G.reloading > 0) {
+    G.reloading -= dt;
+    if (G.reloading <= 0) G.ammo = G.s.mag;
+  } else if (G.ammo <= 0) reload();
+  else if (G.firing && G.cool <= 0) shoot();
+
+  G.spawnIn -= dt;
+  if (G.queue > 0 && G.spawnIn <= 0) {
+    spawn();
+    G.queue--;
+    G.spawnIn = Math.max(0.35, 1.5 - G.wave * 0.09) * rand(0.6, 1.3);
+  }
+
+  for (const z of G.zombies) {
+    z.hit -= dt;
+    z.phase += dt * z.speed / 7;
+    const stop = z.kind === 'spitter' ? H * 0.42 : barY() - z.r;
+    if (z.y < stop) {
+      z.y += z.speed * dt;
+      if (z.kind === 'runner') z.x = Math.max(20, Math.min(W - 20, z.x + Math.sin(z.phase * 0.5) * 80 * dt));
+    } else if (z.kind === 'spitter') {
+      z.cool -= dt;
+      if (z.cool <= 0) {
+        z.cool = 2.6;
+        G.spit.push({ x: z.x, y: z.y - z.r, vx: 0, vy: 150, dmg: z.dmg });
+      }
+    } else {
+      z.attack -= dt;
+      if (z.attack <= 0) {
+        z.attack = 1;
+        hurt(z.dmg);
+        burst(z.x, barY(), '#8a6238', 6);
+      }
+    }
+  }
+
+  for (const b of G.bullets) {
+    const ox = b.x, oy = b.y;
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    const dx = b.x - ox, dy = b.y - oy;
+    // Abstand zur Flugstrecke, damit schnelle Kugeln nichts überspringen
+    const near = (x, y, r) => {
+      const t = Math.max(0, Math.min(1, ((x - ox) * dx + (y - oy) * dy) / (dx * dx + dy * dy || 1)));
+      return Math.hypot(ox + dx * t - x, oy + dy * t - y) < r;
+    };
+    for (const p of G.spit)
+      if (near(p.x, p.y, 11)) { p.dead = true; burst(p.x, p.y, '#a6e33b', 8); }
+    for (const z of [...G.zombies].sort((a, c) => c.y - a.y)) {
+      if (z.hp <= 0 || b.seen.has(z)) continue;
+      const head = near(z.x, z.y - z.r, z.r * 0.6);
+      if (!head && !near(z.x, z.y + z.r * 0.1, z.r)) continue;
+      b.seen.add(z);
+      damage(z, head);
+      if (b.pierce-- <= 0) { b.dead = true; break; }
+    }
+  }
+
+  for (const p of G.spit) {
+    p.y += p.vy * dt;
+    p.x += (W / 2 - p.x) * dt * 0.4;
+    if (!p.dead && p.y >= barY()) { p.dead = true; hurt(p.dmg); burst(p.x, p.y, '#a6e33b', 10); }
+  }
+  for (const p of G.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt; p.life -= dt; }
+  for (const t of G.texts) { t.y -= 35 * dt; t.life -= dt; }
+  for (const s of G.stains) s.life -= dt;
+
+  G.zombies = G.zombies.filter(z => z.hp > 0);
+  G.bullets = G.bullets.filter(b => !b.dead && b.y > -20 && b.x > -20 && b.x < W + 20);
+  for (const k of ['spit']) G[k] = G[k].filter(p => !p.dead);
+  for (const k of ['parts', 'texts', 'stains']) G[k] = G[k].filter(p => p.life > 0);
+
+  if (G.s.hp <= 0) { G.s.hp = 0; G.state = 'over'; }
+  else if (!G.queue && !G.zombies.length && !G.spit.length) G.state = 'upgrade';
+}
+
+</script>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+function rect(x, y, w, h, color) { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); }
+function circle(x, y, r, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, 7);
+  ctx.fill();
+}
+function line(x1, y1, x2, y2, width, color) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+}
+
+function drawZombie(z) {
+  const r = z.r, step = Math.sin(z.phase), white = z.hit > 0;
+  const skin = white ? '#fff' : z.skin, shirt = white ? '#fff' : z.shirt;
+  ctx.save();
+  ctx.translate(z.x, z.y);
+  ctx.fillStyle = '#0006';
+  ctx.beginPath();
+  ctx.ellipse(0, r * 1.3, r, r * 0.35, 0, 0, 7);
+  ctx.fill();
+  ctx.rotate(step * (z.kind === 'runner' ? 0.2 : 0.08));
+  line(-r * 0.4, r * 0.5, -r * 0.5, r * 1.3 + step * 4, r * 0.35, '#252a38');
+  line(r * 0.4, r * 0.5, r * 0.5, r * 1.3 - step * 4, r * 0.35, '#252a38');
+  circle(0, r * 0.15, r * (z.kind === 'runner' ? 0.65 : 0.85), shirt);
+  // Arme greifen nach vorne (unten)
+  line(-r * 0.7, 0, -r * 0.9, r + step * 3, r * 0.3, skin);
+  line(r * 0.7, 0, r * 0.9, r - step * 3, r * 0.3, skin);
+  circle(0, -r * 0.75, r * 0.6, skin);
+  const eye = z.kind === 'runner' ? '#ff3b30' : '#ffe96b';
+  circle(-r * 0.22, -r * 0.8, r * 0.12, eye);
+  circle(r * 0.22, -r * 0.8, r * 0.12, eye);
+  rect(-r * 0.25, -r * 0.5, r * 0.5, r * 0.14, '#3a0d12');
+  if (z.kind === 'tank') {
+    rect(-r * 0.7, -r * 1.45, r * 1.4, r * 0.4, '#8d949e');
+    rect(-r * 0.9, -r * 0.1, r * 1.8, r * 0.25, '#8d949e');
+  }
+  if (z.kind === 'spitter') circle(0, r * 0.25, r * (0.45 + 0.08 * step), '#a6e33b');
+  ctx.restore();
+  if (z.hp < z.max) {
+    rect(z.x - r, z.y - r * 1.8, r * 2, 4, '#000a');
+    rect(z.x - r, z.y - r * 1.8, r * 2 * Math.max(0, z.hp / z.max), 4, '#e5484d');
+  }
+}
+
+function render() {
+  ctx.save();
+  if (G.shake) ctx.translate(rand(-G.shake, G.shake) / 2, rand(-G.shake, G.shake) / 2);
+  rect(-10, -10, W + 20, H + 20, '#232838');
+  rect(-10, -10, 24, H + 20, '#171b27');
+  rect(W - 14, -10, 24, H + 20, '#171b27');
+  for (let y = 20; y < barY() - 30; y += 70) rect(W / 2 - 3, y, 6, 32, '#ffffff18');
+  const lamp = ctx.createRadialGradient(W / 2, barY(), 20, W / 2, barY(), H * 0.7);
+  lamp.addColorStop(0, '#ffb23e38');
+  lamp.addColorStop(1, '#ffb23e00');
+  rect(0, 0, W, H, lamp);
+
+  for (const s of G.stains) {
+    ctx.globalAlpha = Math.min(0.7, s.life / 3);
+    circle(s.x, s.y, s.r * 0.8, '#5c1119');
+    circle(s.x + s.r * 0.7, s.y + 4, s.r * 0.35, '#5c1119');
+  }
+  ctx.globalAlpha = 1;
+  [...G.zombies].sort((a, b) => a.y - b.y).forEach(drawZombie);
+  for (const p of G.spit) { circle(p.x, p.y, 8, '#a6e33b'); circle(p.x, p.y - 9, 4, '#a6e33b88'); }
+  for (const b of G.bullets) line(b.x, b.y, b.x - b.vx * 0.022, b.y - b.vy * 0.022, 3, '#ffe9a0');
+
+  // Barrikade mit sichtbarem Schaden
+  const by = barY(), health = G.s.hp / G.s.maxHp;
+  for (let i = 0; i < 9; i++) {
+    const x = i * 40, sag = (1 - health) * ((i * 37) % 17);
+    rect(x + 2, by + sag, 36, 14, i % 2 ? '#8a6238' : '#75512f');
+    rect(x + 6, by + 16 + sag / 2, 30, 12, '#5d4128');
+    circle(x + 9, by + 7 + sag, 2, '#222');
+  }
+
+  const g = gunY(), a = G.angle, k = G.recoil * 6;
+  circle(W / 2, g + 16, 20, '#3f5a48');
+  circle(W / 2, g + 4, 11, '#d9a57c');
+  ctx.save();
+  ctx.translate(W / 2, g);
+  ctx.rotate(a);
+  rect(2 - k, -4, 32, 8, '#10131c');
+  rect(2 - k, -6, 14, 12, '#59606e');
+  if (G.flash) { circle(40, 0, 10, '#ffb23ecc'); circle(38, 0, 5, '#fff'); }
+  ctx.restore();
+
+  for (const p of G.parts) rect(p.x, p.y, p.size, p.size, p.color);
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 15px sans-serif';
+  for (const t of G.texts) { ctx.fillStyle = t.color; ctx.fillText(t.text, t.x, t.y); }
+
+  if (G.firing) {
+    ctx.strokeStyle = '#ffb23e';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(G.aim.x, G.aim.y, 12, 0, 7);
+    ctx.stroke();
+  }
+  if (G.reloading > 0) rect(W / 2 - 30, g - 30, 60 * (1 - G.reloading / G.s.reload), 5, '#ffb23e');
+  if (G.banner) {
+    ctx.globalAlpha = Math.min(1, G.banner);
+    ctx.fillStyle = '#ffb23e';
+    ctx.font = 'bold 44px Impact, sans-serif';
+    ctx.fillText('Welle ' + G.wave, W / 2, H * 0.35);
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+  if (G.hurt) rect(0, 0, W, H, `rgba(200,30,40,${G.hurt})`);
+}
+
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const overlay = $('overlay');
+let best = 0, shown = 'menu', last = 0;
+try { best = Number(localStorage.getItem('laststand.best')) || 0; } catch (e) {}
+
+function resize() {
+  const box = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+  H = W * box.height / box.width;
+  canvas.width = box.width * dpr;
+  canvas.height = box.height * dpr;
+  ctx.setTransform(canvas.width / W, 0, 0, canvas.width / W, 0, 0);
+}
+
+function screen(html, buttons) {
+  overlay.innerHTML = html;
+  overlay.hidden = false;
+  const openedAt = performance.now();
+  for (const [text, action, note] of buttons) {
+    const b = document.createElement('button');
+    b.innerHTML = text + (note ? `<small>${note}</small>` : '');
+    b.onclick = () => {
+      // Schutz vor versehentlichem Tippen direkt nach dem Schießen
+      if (performance.now() - openedAt < 350) return;
+      Sound.unlock();
+      action();
+    };
+    overlay.appendChild(b);
+  }
+}
+
+function play() { overlay.hidden = true; shown = 'play'; G.state = 'play'; G.firing = false; }
+function start() { newGame(); play(); }
+function menu() {
+  screen(`<h1>Last<br>Stand</h1><p>Halte die Barrikade. Halten zum Schießen, ziehen zum Zielen. Kopftreffer zählen doppelt.</p><p>Highscore: ${best}</p>`,
+    [['Spiel starten', start]]);
+}
+function pause() {
+  if (shown !== 'play') return;
+  G.state = shown = 'pause';
+  screen('<h2>Pause</h2>', [['Weiterspielen', play], ['Neu starten', start]]);
+}
+
+function showUpgrades() {
+  const choices = UPGRADES
+    .filter(u => G.s.hp < G.s.maxHp || u[0] !== 'Reparaturtrupp')
+    .sort(() => Math.random() - 0.5).slice(0, 3);
+  screen(`<h2>Welle ${G.wave} überstanden</h2><p>Wähle ein Upgrade</p>`,
+    choices.map(([name, note, apply]) => [name, () => { apply(G.s); nextWave(); play(); }, note]));
+}
+
+function gameOver() {
+  const record = G.score > best;
+  if (record) {
+    best = G.score;
+    try { localStorage.setItem('laststand.best', best); } catch (e) {}
+  }
+  screen(`<h2>Die Barrikade ist gefallen</h2><p>Welle ${G.wave}, ${G.score} Punkte</p><p>${record ? 'Neuer Highscore!' : 'Highscore: ' + best}</p>`,
+    [['Nochmal spielen', start]]);
+}
+
+function aim(e) {
+  const box = canvas.getBoundingClientRect();
+  G.aim.x = (e.clientX - box.left) * W / box.width;
+  G.aim.y = (e.clientY - box.top) * W / box.width;
+}
+canvas.addEventListener('pointerdown', e => {
+  if (shown !== 'play') return;
+  canvas.setPointerCapture(e.pointerId);
+  aim(e);
+  G.firing = true;
+});
+canvas.addEventListener('pointermove', e => { if (G.firing) aim(e); });
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
+  canvas.addEventListener(type, () => G.firing = false);
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+addEventListener('keydown', e => {
+  if (e.key === 'r') reload();
+  if (e.key === 'Escape' || e.key === 'p') shown === 'pause' ? play() : pause();
+});
+$('reload').addEventListener('pointerdown', reload);
+$('pause').onclick = pause;
+addEventListener('resize', resize);
+
+function frame(now) {
+  const dt = Math.min(0.033, (now - last) / 1000 || 0);
+  last = now;
+  if (shown === 'play') {
+    update(dt);
+    if (G.state === 'upgrade') { shown = 'upgrade'; showUpgrades(); }
+    if (G.state === 'over') { shown = 'over'; gameOver(); }
+  }
+  render();
+  $('wave').textContent = 'Welle ' + G.wave;
+  $('score').textContent = G.score + ' Punkte';
+  $('hp').firstChild.style.width = 100 * G.s.hp / G.s.maxHp + '%';
+  $('reload').textContent = G.reloading > 0 ? 'Lädt …' : `${G.ammo} / ${G.s.mag} ↻`;
+  requestAnimationFrame(frame);
+}
+
+resize();
+newGame();
+G.banner = 0;
+menu();
+requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>

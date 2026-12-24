@@ -1247,10 +1247,6 @@ body.pelikan-page .pelikan-fs-close{position:relative;z-index:1;}
 .pelikan-item-thinking{font-size:.78rem;line-height:1.35;color:var(--muted);font-weight:500;text-align:left;flex:0 1 auto;min-width:0;}
 .pelikan-item-thinking.is-empty{visibility:hidden;}
 .pelikan-item-meta-sub .pelikan-item-runtime{margin:0;margin-left:auto;flex:0 0 auto;text-align:right;white-space:nowrap;}
-.pelikan-item-origin{font-size:.78rem;line-height:1.35;color:var(--muted);font-weight:500;text-align:left;flex:0 1 auto;min-width:0;}
-.pelikan-item-origin-row{margin-top:4px;}
-.pelikan-item-origin-row .pelikan-item-release{margin:0;margin-left:auto;flex:0 0 auto;text-align:right;white-space:nowrap;}
-.pelikan-item-release.is-empty{visibility:hidden;}
 .timeline-note .timeline-segment {
   display: block;
 }

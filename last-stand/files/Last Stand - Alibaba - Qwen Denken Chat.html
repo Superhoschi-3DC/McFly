@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<!-- Last Stand zip import: last-stand(Gwen Denken Chat).zip | bundled from last-stand(Gwen Denken Chat)/index.html -->
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Last Stand</title>
+    <style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none; /* Verhindert Scrollen auf Touch-Geräten */
+}
+
+body {
+    background-color: #111;
+    color: #fff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+#ui-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none; /* Klicks gehen durch zum Canvas, außer auf Buttons */
+}
+
+#hud {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    font-size: 18px;
+    font-weight: bold;
+    text-shadow: 1px 1px 2px #000;
+    pointer-events: none;
+}
+
+#hp-bar-container {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 20px;
+    background: #333;
+    border: 2px solid #555;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#hp-bar {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #c0392b, #e74c3c);
+    transition: width 0.2s;
+}
+
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    pointer-events: auto;
+    z-index: 10;
+}
+
+.hidden {
+    display: none !important;
+}
+
+h1 {
+    font-size: 48px;
+    color: #e74c3c;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+}
+
+h2 {
+    font-size: 32px;
+    color: #f1c40f;
+    margin-bottom: 20px;
+}
+
+p {
+    font-size: 18px;
+    color: #ccc;
+    margin-bottom: 30px;
+    text-align: center;
+    max-width: 80%;
+}
+
+button {
+    background: #e74c3c;
+    color: white;
+    border: none;
+    padding: 15px 40px;
+    font-size: 20px;
+    font-weight: bold;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 10px;
+    transition: transform 0.1s, background 0.2s;
+    pointer-events: auto;
+}
+
+button:active {
+    transform: scale(0.95);
+    background: #c0392b;
+}
+
+#upgrade-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 90%;
+    max-width: 400px;
+}
+
+.upgrade-card {
+    background: #2c3e50;
+    border: 2px solid #34495e;
+    border-radius: 8px;
+    padding: 20px;
+    cursor: pointer;
+    transition: transform 0.1s, border-color 0.2s;
+    text-align: center;
+}
+
+.upgrade-card:active {
+    transform: scale(0.98);
+    border-color: #f1c40f;
+}
+
+.upgrade-card h3 {
+    color: #f1c40f;
+    margin-bottom: 5px;
+}
+
+.upgrade-card p {
+    margin: 0;
+    font-size: 16px;
+    color: #ecf0f1;
+}
+</style>
+</head>
+<body>
+    <canvas id="gameCanvas"></canvas>
+    
+    <div id="ui-layer">
+        <div id="hud">
+            <div id="score-display">Welle: 1 | Punkte: 0</div>
+            <div id="ammo-display">12 / 12</div>
+            <div id="hp-bar-container"><div id="hp-bar"></div></div>
+        </div>
+
+        <div id="start-screen" class="overlay">
+            <h1>LAST STAND</h1>
+            <p>Halte gedrückt zum Zielen & Schießen</p>
+            <button id="btn-start">SPIEL STARTEN</button>
+            <p id="highscore-display">Highscore: 0</p>
+        </div>
+
+        <div id="pause-screen" class="overlay hidden">
+            <h1>PAUSE</h1>
+            <button id="btn-resume">WEITER</button>
+            <button id="btn-restart-pause">NEUSTART</button>
+        </div>
+
+        <div id="upgrade-screen" class="overlay hidden">
+            <h2>WELLE GESCHAFFT!</h2>
+            <p>Wähle ein Upgrade:</p>
+            <div id="upgrade-cards"></div>
+        </div>
+
+        <div id="gameover-screen" class="overlay hidden">
+            <h1>GAME OVER</h1>
+            <p id="final-score">Punkte: 0</p>
+            <button id="btn-restart">NOCHMAL VERSUCHEN</button>
+        </div>
+    </div>
+
+    <!-- Skripte in fester Reihenfolge, keine ES-Module -->
+    <script>
+const CONFIG = {
+    PLAYER: {
+        xRatio: 0.5, // Mitte
+        yRatio: 0.85, // Unten
+        radius: 20,
+        color: '#3498db',
+        baseMaxAmmo: 12,
+        baseReloadTime: 1500, // ms
+        baseFireRate: 150, // ms
+        baseDamage: 25,
+        baseBarricadeHp: 100
+    },
+    ZOMBIE_TYPES: {
+        WALKER: { 
+            name: 'Walker', 
+            hp: 50, 
+            speed: 1.2, 
+            radius: 16, 
+            color: '#2ecc71', 
+            score: 10,
+            damage: 10
+        },
+        RUNNER: { 
+            name: 'Runner', 
+            hp: 25, 
+            speed: 2.8, 
+            radius: 12, 
+            color: '#e74c3c', 
+            score: 20,
+            damage: 5
+        },
+        TANK: { 
+            name: 'Tank', 
+            hp: 150, 
+            speed: 0.7, 
+            radius: 28, 
+            color: '#8e44ad', 
+            score: 50,
+            damage: 25
+        }
+    },
+    BULLET: {
+        speed: 15,
+        radius: 4,
+        color: '#f1c40f'
+    },
+    PARTICLE: {
+        count: 8,
+        speed: 3,
+        life: 30
+    },
+    UPGRADES: [
+        { name: "Max Magazin", desc: "+50% Munition", apply: (p) => { p.maxAmmo = Math.floor(p.maxAmmo * 1.5); p.ammo = p.maxAmmo; } },
+        { name: "Schnelleres Nachladen", desc: "-30% Nachladezeit", apply: (p) => { p.reloadTime = Math.max(300, p.reloadTime * 0.7); } },
+        { name: "Höherer Schaden", desc: "+25% Schaden", apply: (p) => { p.damage = Math.floor(p.damage * 1.25); } },
+        { name: "Feuerrate", desc: "+20% Schussfrequenz", apply: (p) => { p.fireRate = Math.max(50, p.fireRate * 0.8); } },
+        { name: "Barrikade reparieren", desc: "Heile 50 HP", apply: (p) => { p.barricadeHp = Math.min(p.barricadeHp + 50, p.maxBarricadeHp); } },
+        { name: "Verstärkte Barrikade", desc: "+50 Max HP", apply: (p) => { p.maxBarricadeHp += 50; p.barricadeHp += 50; } }
+    ]
+};
+</script>
+    <script>
+const AudioSys = {
+    ctx: null,
+    init() {
+        if (!this.ctx) {
+            this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    },
+    playTone(freq, type, duration, vol = 0.1) {
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + duration);
+    },
+    playShoot() {
+        this.playTone(800, 'square', 0.1, 0.05);
+        this.playTone(100, 'sawtooth', 0.15, 0.1);
+    },
+    playReload() {
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(400, this.ctx.currentTime);
+        osc.frequency.linearRampToValueAtTime(600, this.ctx.currentTime + 0.2);
+        gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 0.2);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.2);
+    },
+    playHit() {
+        this.playTone(150, 'sawtooth', 0.1, 0.1);
+    },
+    playDeath() {
+        this.playTone(80, 'square', 0.3, 0.1);
+    },
+    playWaveComplete() {
+        this.playTone(400, 'sine', 0.2, 0.1);
+        setTimeout(() => this.playTone(600, 'sine', 0.4, 0.1), 200);
+    }
+};
+</script>
+    <script>
+class Bullet {
+    constructor(x, y, angle, damage) {
+        this.x = x;
+        this.y = y;
+        this.vx = Math.cos(angle) * CONFIG.BULLET.speed;
+        this.vy = Math.sin(angle) * CONFIG.BULLET.speed;
+        this.damage = damage;
+        this.radius = CONFIG.BULLET.radius;
+        this.active = true;
+    }
+
+    update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+            this.active = false;
+        }
+    }
+
+    draw(ctx) {
+        ctx.fillStyle = CONFIG.BULLET.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fill();
+    }
+}
+
+class Zombie {
+    constructor(typeKey, waveMultiplier) {
+        const type = CONFIG.ZOMBIE_TYPES[typeKey];
+        this.type = typeKey;
+        this.maxHp = type.hp * waveMultiplier;
+        this.hp = this.maxHp;
+        this.speed = type.speed;
+        this.radius = type.radius;
+        this.color = type.color;
+        this.score = type.score;
+        this.damage = type.damage;
+        
+        this.x = Math.random() * (canvas.width - 40) + 20;
+        this.y = -30;
+        this.wobble = Math.random() * Math.PI * 2;
+        this.active = true;
+    }
+
+    update(playerX, playerY) {
+        const dx = playerX - this.x;
+        const dy = playerY - this.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        
+        if (dist > 0) {
+            this.x += (dx / dist) * this.speed;
+            this.y += (dy / dist) * this.speed;
+        }
+        
+        this.wobble += 0.2;
+    }
+
+    draw(ctx) {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        // Wobble-Effekt
+        ctx.rotate(Math.sin(this.wobble) * 0.1);
+        
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Augen
+        ctx.fillStyle = '#000';
+        ctx.beginPath();
+        ctx.arc(-this.radius*0.3, -this.radius*0.2, this.radius*0.2, 0, Math.PI * 2);
+        ctx.arc(this.radius*0.3, -this.radius*0.2, this.radius*0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Lebensbalken
+        if (this.hp < this.maxHp) {
+            ctx.fillStyle = '#333';
+            ctx.fillRect(-15, -this.radius - 10, 30, 4);
+            ctx.fillStyle = '#e74c3c';
+            ctx.fillRect(-15, -this.radius - 10, 30 * (this.hp / this.maxHp), 4);
+        }
+        
+        ctx.restore();
+    }
+
+    takeDamage(amount) {
+        this.hp -= amount;
+        if (this.hp <= 0) {
+            this.active = false;
+            return true; // tot
+        }
+        return false;
+    }
+}
+
+class Particle {
+    constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * CONFIG.PARTICLE.speed;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.life = CONFIG.PARTICLE.life;
+        this.maxLife = this.life;
+        this.color = color;
+        this.size = Math.random() * 3 + 1;
+    }
+
+    update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.life--;
+        this.vx *= 0.95;
+        this.vy *= 0.95;
+    }
+
+    draw(ctx) {
+        ctx.globalAlpha = this.life / this.maxLife;
+        ctx.fillStyle = this.color;
+        ctx.fillRect(this.x, this.y, this.size, this.size);
+        ctx.globalAlpha = 1.0;
+    }
+}
+
+class Player {
+    constructor() {
+        this.maxAmmo = CONFIG.PLAYER.baseMaxAmmo;
+        this.ammo = this.maxAmmo;
+        this.reloadTime = CONFIG.PLAYER.baseReloadTime;
+        this.fireRate = CONFIG.PLAYER.baseFireRate;
+        this.damage = CONFIG.PLAYER.baseDamage;
+        this.maxBarricadeHp = CONFIG.PLAYER.baseBarricadeHp;
+        this.barricadeHp = this.maxBarricadeHp;
+        
+        this.x = canvas.width * CONFIG.PLAYER.xRatio;
+        this.y = canvas.height * CONFIG.PLAYER.yRatio;
+        this.angle = -Math.PI / 2;
+        
+        this.isReloading = false;
+        this.reloadTimer = 0;
+        this.fireTimer = 0;
+    }
+
+    update(inputX, inputY, isDown) {
+        // Position aktualisieren (für den Fall, dass sich die Fenstergröße ändert)
+        this.x = canvas.width * CONFIG.PLAYER.xRatio;
+        this.y = canvas.height * CONFIG.PLAYER.yRatio;
+
+        // Winkel zum Ziel
+        if (inputX !== null && inputY !== null) {
+            this.angle = Math.atan2(inputY - this.y, inputX - this.x);
+        }
+
+        // Nachladen
+        if (this.isReloading) {
+            this.reloadTimer -= 16; // ca. 60fps
+            if (this.reloadTimer <= 0) {
+                this.ammo = this.maxAmmo;
+                this.isReloading = false;
+                AudioSys.playReload();
+            }
+            return;
+        }
+
+        if (this.ammo === 0) {
+            this.startReload();
+            return;
+        }
+
+        // Schießen
+        if (isDown && this.fireTimer <= 0) {
+            this.shoot();
+        }
+
+        if (this.fireTimer > 0) {
+            this.fireTimer -= 16;
+        }
+    }
+
+    shoot() {
+        this.ammo--;
+        this.fireTimer = this.fireRate;
+        Game.bullets.push(new Bullet(this.x, this.y, this.angle, this.damage));
+        AudioSys.playShoot();
+        Game.shake = 3;
+        
+        // Mündungsfeuer-Partikel
+        for (let i = 0; i < 3; i++) {
+            Game.particles.push(new Particle(
+                this.x + Math.cos(this.angle) * 25,
+                this.y + Math.sin(this.angle) * 25,
+                '#f1c40f'
+            ));
+        }
+    }
+
+    startReload() {
+        if (!this.isReloading && this.ammo < this.maxAmmo) {
+            this.isReloading = true;
+            this.reloadTimer = this.reloadTime;
+        }
+    }
+
+    draw(ctx) {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        
+        // Barrikade
+        ctx.fillStyle = '#7f8c8d';
+        ctx.fillRect(-40, 10, 80, 20);
+        ctx.fillStyle = '#95a5a6';
+        ctx.fillRect(-35, 5, 70, 10);
+
+        // Spieler Körper
+        ctx.rotate(this.angle);
+        ctx.fillStyle = CONFIG.PLAYER.color;
+        ctx.beginPath();
+        ctx.arc(0, 0, CONFIG.PLAYER.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Waffe
+        ctx.fillStyle = '#2c3e50';
+        ctx.fillRect(10, -4, 20, 8);
+
+        ctx.restore();
+
+        // Nachlade-Anzeige
+        if (this.isReloading) {
+            ctx.fillStyle = '#333';
+            ctx.fillRect(this.x - 20, this.y - 40, 40, 6);
+            ctx.fillStyle = '#3498db';
+            const progress = 1 - (this.reloadTimer / this.reloadTime);
+            ctx.fillRect(this.x - 20, this.y - 40, 40 * progress, 6);
+        }
+    }
+}
+</script>
+    <script>
+const Game = {
+    state: 'MENU', // MENU, PLAYING, PAUSED, UPGRADE, GAMEOVER
+    canvas: null,
+    ctx: null,
+    player: null,
+    bullets: [],
+    zombies: [],
+    particles: [],
+    score: 0,
+    wave: 1,
+    highscore: parseInt(localStorage.getItem('lastStandHighscore')) || 0,
+    shake: 0,
+    
+    // Wave Management
+    zombiesToSpawn: 0,
+    spawnTimer: 0,
+    zombiesAlive: 0,
+
+    init(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+        this.updateHighscoreDisplay();
+    },
+
+    resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+        if (this.player) {
+            this.player.x = this.canvas.width * CONFIG.PLAYER.xRatio;
+            this.player.y = this.canvas.height * CONFIG.PLAYER.yRatio;
+        }
+    },
+
+    start() {
+        AudioSys.init();
+        this.player = new Player();
+        this.bullets = [];
+        this.zombies = [];
+        this.particles = [];
+        this.score = 0;
+        this.wave = 1;
+        this.state = 'PLAYING';
+        this.startWave();
+        this.updateHUD();
+        this.hideAllOverlays();
+        document.getElementById('hud').classList.remove('hidden');
+        requestAnimationFrame(() => this.loop());
+    },
+
+    startWave() {
+        this.zombiesToSpawn = 5 + Math.floor(this.wave * 2.5);
+        this.zombiesAlive = this.zombiesToSpawn;
+        this.spawnTimer = 0;
+        this.showNotification(`WELLE ${this.wave}`);
+    },
+
+    spawnZombie() {
+        const rand = Math.random();
+        let type = 'WALKER';
+        if (this.wave >= 2 && rand > 0.7) type = 'RUNNER';
+        if (this.wave >= 4 && rand > 0.9) type = 'TANK';
+        
+        const waveMultiplier = 1 + (this.wave * 0.1);
+        this.zombies.push(new Zombie(type, waveMultiplier));
+        this.zombiesToSpawn--;
+    },
+
+    update(inputX, inputY, isDown) {
+        if (this.state !== 'PLAYING') return;
+
+        // Screen Shake Decay
+        if (this.shake > 0) this.shake *= 0.9;
+        if (this.shake < 0.5) this.shake = 0;
+
+        this.player.update(inputX, inputY, isDown);
+
+        // Spawning
+        if (this.zombiesToSpawn > 0) {
+            this.spawnTimer -= 16;
+            if (this.spawnTimer <= 0) {
+                this.spawnZombie();
+                this.spawnTimer = Math.max(200, 1000 - (this.wave * 50));
+            }
+        }
+
+        // Update Entities
+        this.bullets.forEach(b => b.update());
+        this.bullets = this.bullets.filter(b => b.active);
+
+        this.zombies.forEach(z => {
+            z.update(this.player.x, this.player.y);
+            
+            // Kollision mit Barrikade/Spieler
+            const dx = z.x - this.player.x;
+            const dy = z.y - this.player.y;
+            const dist = Math.sqrt(dx*dx + dy*dy);
+            
+            if (dist < z.radius + CONFIG.PLAYER.radius) {
+                this.player.barricadeHp -= z.damage;
+                z.active = false;
+                this.shake = 10;
+                AudioSys.playHit();
+                this.createParticles(z.x, z.y, '#c0392b', 10);
+                
+                if (this.player.barricadeHp <= 0) {
+                    this.gameOver();
+                }
+            }
+        });
+
+        // Bullet-Zombie Kollision
+        this.bullets.forEach(b => {
+            this.zombies.forEach(z => {
+                if (!b.active || !z.active) return;
+                const dx = b.x - z.x;
+                const dy = b.y - z.y;
+                if (Math.sqrt(dx*dx + dy*dy) < z.radius + b.radius) {
+                    b.active = false;
+                    const died = z.takeDamage(b.damage);
+                    this.createParticles(b.x, b.y, '#e74c3c', 3);
+                    AudioSys.playHit();
+                    
+                    if (died) {
+                        this.score += z.score;
+                        this.zombiesAlive--;
+                        AudioSys.playDeath();
+                        this.createParticles(z.x, z.y, z.color, 8);
+                    }
+                }
+            });
+        });
+
+        this.zombies = this.zombies.filter(z => z.active);
+        this.particles.forEach(p => p.update());
+        this.particles = this.particles.filter(p => p.life > 0);
+
+        // Wave Complete Check
+        if (this.zombiesToSpawn === 0 && this.zombies.length === 0) {
+            this.waveComplete();
+        }
+
+        this.updateHUD();
+    },
+
+    createParticles(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+            this.particles.push(new Particle(x, y, color));
+        }
+    },
+
+    waveComplete() {
+        this.state = 'UPGRADE';
+        AudioSys.playWaveComplete();
+        this.showUpgradeScreen();
+    },
+
+    applyUpgrade(upgradeIndex) {
+        CONFIG.UPGRADES[upgradeIndex].apply(this.player);
+        this.wave++;
+        this.state = 'PLAYING';
+        this.hideAllOverlays();
+        this.startWave();
+    },
+
+    gameOver() {
+        this.state = 'GAMEOVER';
+        if (this.score > this.highscore) {
+            this.highscore = this.score;
+            localStorage.setItem('lastStandHighscore', this.highscore);
+        }
+        document.getElementById('final-score').textContent = `Punkte: ${this.score} | Highscore: ${this.highscore}`;
+        document.getElementById('gameover-screen').classList.remove('hidden');
+    },
+
+    draw() {
+        // Clear mit Shake
+        this.ctx.save();
+        if (this.shake > 0) {
+            const dx = (Math.random() - 0.5) * this.shake;
+            const dy = (Math.random() - 0.5) * this.shake;
+            this.ctx.translate(dx, dy);
+        }
+
+        this.ctx.fillStyle = '#111';
+        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+        // Grid Hintergrund für Tiefe
+        this.ctx.strokeStyle = '#222';
+        this.ctx.lineWidth = 1;
+        const gridSize = 50;
+        const offset = (Date.now() / 50) % gridSize;
+        for (let x = 0; x < this.canvas.width; x += gridSize) {
+            this.ctx.beginPath();
+            this.ctx.moveTo(x, 0);
+            this.ctx.lineTo(x, this.canvas.height);
+            this.ctx.stroke();
+        }
+        for (let y = offset; y < this.canvas.height; y += gridSize) {
+            this.ctx.beginPath();
+            this.ctx.moveTo(0, y);
+            this.ctx.lineTo(this.canvas.width, y);
+            this.ctx.stroke();
+        }
+
+        if (this.state === 'PLAYING' || this.state === 'PAUSED' || this.state === 'UPGRADE') {
+            this.particles.forEach(p => p.draw(this.ctx));
+            this.zombies.forEach(z => z.draw(this.ctx));
+            this.bullets.forEach(b => b.draw(this.ctx));
+            this.player.draw(this.ctx);
+        }
+
+        this.ctx.restore();
+    },
+
+    loop() {
+        if (this.state === 'PLAYING') {
+            this.update(Game.input.x, Game.input.y, Game.input.isDown);
+        }
+        this.draw();
+        if (this.state !== 'MENU') {
+            requestAnimationFrame(() => this.loop());
+        }
+    },
+
+    updateHUD() {
+        document.getElementById('score-display').textContent = `Welle: ${this.wave} | Punkte: ${this.score}`;
+        document.getElementById('ammo-display').textContent = this.player.isReloading ? 'LÄDT...' : `${this.player.ammo} / ${this.player.maxAmmo}`;
+        const hpPercent = Math.max(0, (this.player.barricadeHp / this.player.maxBarricadeHp) * 100);
+        document.getElementById('hp-bar').style.width = `${hpPercent}%`;
+    },
+
+    updateHighscoreDisplay() {
+        document.getElementById('highscore-display').textContent = `Highscore: ${this.highscore}`;
+    },
+
+    hideAllOverlays() {
+        document.querySelectorAll('.overlay').forEach(el => el.classList.add('hidden'));
+    },
+
+    showNotification(text) {
+        // Einfache Notification im HUD
+        const hud = document.getElementById('score-display');
+        const original = hud.textContent;
+        hud.textContent = text;
+        hud.style.color = '#f1c40f';
+        setTimeout(() => {
+            hud.style.color = '#fff';
+            this.updateHUD();
+        }, 1500);
+    },
+
+    showUpgradeScreen() {
+        const container = document.getElementById('upgrade-cards');
+        container.innerHTML = '';
+        
+        // 3 zufällige, einzigartige Upgrades wählen
+        const available = [...CONFIG.UPGRADES];
+        const choices = [];
+        for (let i = 0; i < 3; i++) {
+            const idx = Math.floor(Math.random() * available.length);
+            choices.push(available.splice(idx, 1)[0]);
+        }
+
+        choices.forEach((upgrade, index) => {
+            const card = document.createElement('div');
+            card.className = 'upgrade-card';
+            card.innerHTML = `<h3>${upgrade.name}</h3><p>${upgrade.desc}</p>`;
+            card.onclick = () => this.applyUpgrade(CONFIG.UPGRADES.indexOf(upgrade));
+            container.appendChild(card);
+        });
+
+        document.getElementById('upgrade-screen').classList.remove('hidden');
+    }
+};
+
+// Input State
+Game.input = { x: null, y: null, isDown: false };
+</script>
+    <script>
+const canvas = document.getElementById('gameCanvas');
+
+// Initialisierung
+Game.init(canvas);
+
+// Input Handling (Maus & Touch)
+function handleStart(e) {
+    e.preventDefault();
+    AudioSys.init(); // Audio-Kontext bei erster Interaktion starten
+    Game.input.isDown = true;
+    updateInputPos(e);
+    
+    // Automatischer Neustart bei Game Over, wenn man irgendwo hinklickt (optional, hier über Button gelöst)
+}
+
+function handleMove(e) {
+    e.preventDefault();
+    updateInputPos(e);
+}
+
+function handleEnd(e) {
+    e.preventDefault();
+    Game.input.isDown = false;
+    Game.input.x = null;
+    Game.input.y = null;
+}
+
+function updateInputPos(e) {
+    if (e.touches) {
+        Game.input.x = e.touches[0].clientX;
+        Game.input.y = e.touches[0].clientY;
+    } else {
+        Game.input.x = e.clientX;
+        Game.input.y = e.clientY;
+    }
+}
+
+canvas.addEventListener('pointerdown', handleStart);
+canvas.addEventListener('pointermove', handleMove);
+canvas.addEventListener('pointerup', handleEnd);
+canvas.addEventListener('pointerleave', handleEnd);
+
+// UI Button Events
+document.getElementById('btn-start').addEventListener('click', () => {
+    Game.start();
+});
+
+document.getElementById('btn-restart').addEventListener('click', () => {
+    Game.start();
+});
+
+document.getElementById('btn-resume').addEventListener('click', () => {
+    Game.state = 'PLAYING';
+    Game.hideAllOverlays();
+    Game.loop();
+});
+
+document.getElementById('btn-restart-pause').addEventListener('click', () => {
+    Game.start();
+});
+
+// Pause-Taste (z.B. 'P' oder Escape)
+window.addEventListener('keydown', (e) => {
+    if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
+        if (Game.state === 'PLAYING') {
+            Game.state = 'PAUSED';
+            document.getElementById('pause-screen').classList.remove('hidden');
+        } else if (Game.state === 'PAUSED') {
+            Game.state = 'PLAYING';
+            Game.hideAllOverlays();
+            Game.loop();
+        }
+    }
+});
+
+// Verhindern von Kontextmenü bei Rechtsklick (besseres Spielgefühl)
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+// Initiales Zeichnen des Menüs
+Game.draw();
+</script>
+</body>
+</html>

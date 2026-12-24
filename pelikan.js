@@ -1,4 +1,52 @@
 document.addEventListener('DOMContentLoaded', function(){
+  (function wireGalleryPromptCopy(){
+    var promptNode = document.getElementById('prompt-text');
+    var copyButton = document.getElementById('copy-prompt');
+    var copyStatus = document.getElementById('copy-status');
+    if (!copyButton || !promptNode) return;
+    function setCopyStatus(message) {
+      if (copyStatus) copyStatus.textContent = message;
+    }
+    function legacyCopy(text) {
+      return new Promise(function (resolve, reject) {
+        var area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.focus();
+        area.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(area);
+        if (ok) resolve(); else reject(new Error('copy failed'));
+      });
+    }
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+      }
+      return legacyCopy(text);
+    }
+    copyButton.addEventListener('click', function () {
+      copyText(promptNode.textContent).then(function () {
+        setCopyStatus('Kopiert.');
+        copyButton.textContent = 'Kopiert';
+        window.setTimeout(function () {
+          if (copyButton.textContent === 'Kopiert') copyButton.textContent = 'Kopieren';
+        }, 2000);
+      }).catch(function () {
+        setCopyStatus('Kopieren nicht möglich. Der Prompt steht im Feld und kann markiert werden.');
+      });
+    });
+    document.querySelectorAll('.prompt-expand-control').forEach(function (details) {
+      details.addEventListener('toggle', function () {
+        var root = details.closest('.prompt-collapsible');
+        if (root) root.classList.toggle('is-collapsed', !details.open);
+      });
+    });
+  })();
   const board = document.getElementById('pelikan-board');
   if (!board) return;
   const fM = document.getElementById('pelikan-filter-manufacturer');
@@ -6,7 +54,7 @@ document.addEventListener('DOMContentLoaded', function(){
   const fOrigin = document.getElementById('pelikan-filter-origin');
   const fSort = document.getElementById('pelikan-filter-sort');
   const pelikanResetBtn = document.getElementById('pelikan-filter-reset');
-  const PELIKAN_SORT_STORAGE_KEY = 'mcfly-pelikan-sort';
+  const PELIKAN_SORT_STORAGE_KEY = 'openclaw-ops-pelikan-sort';
   function initPelikanSortSelect() {
     if (!fSort) return;
     try {
@@ -27,6 +75,12 @@ document.addEventListener('DOMContentLoaded', function(){
   const fsMeta = document.getElementById('pelikan-fs-meta');
   let fsHistoryPushed = false;
 
+  function fsCaptionFrom(el) {
+    if (!el) return '';
+    const node = el.closest('[data-fs-caption]');
+    return node && node.dataset.fsCaption ? node.dataset.fsCaption : '';
+  }
+
   const preloadHost = document.createElement('div');
   preloadHost.id = 'pelikan-preload-host';
   preloadHost.setAttribute('aria-hidden', 'true');
@@ -44,6 +98,7 @@ document.addEventListener('DOMContentLoaded', function(){
       const stageOnly = wrap.dataset.stageOnly === '1';
       const frameOnly = wrap.dataset.frameOnly === '1';
       const sceneRoot = wrap.dataset.sceneRoot === '1';
+      const fixedStage = wrap.dataset.fixedStage === '1';
       const wrapW = Math.max(wrap.clientWidth, wrap.getBoundingClientRect().width, 1);
       const wrapH = Math.max(wrap.clientHeight, wrap.getBoundingClientRect().height, 1);
       if (!doc.getElementById('pelikan-fit-style')) {
@@ -84,12 +139,280 @@ document.addEventListener('DOMContentLoaded', function(){
           rules.push(
             'html,body{margin:0!important;padding:0!important;overflow:hidden!important;width:100%!important;height:100%!important;}',
             'body{display:flex!important;align-items:center!important;justify-content:center!important;}',
+            'svg{max-width:none!important;max-height:none!important;}',
           );
         }
         st.textContent = rules.join('');
         (doc.head || doc.documentElement).appendChild(st);
       }
       const pad = 4;
+      function primarySceneSvg() {
+        const el = doc.querySelector('svg#scene');
+        return el && el.localName === 'svg' ? el : null;
+      }
+      function unwrapFitHost() {
+        const staleHost = doc.getElementById('pelikan-fit-host');
+        if (!staleHost || !body) return;
+        while (staleHost.firstChild) body.insertBefore(staleHost.firstChild, staleHost);
+        staleHost.remove();
+      }
+      function centerBody() {
+        if (!body) return;
+        body.style.margin = '0';
+        body.style.overflow = 'hidden';
+        body.style.display = 'flex';
+        body.style.alignItems = 'center';
+        body.style.justifyContent = 'center';
+      }
+      function containFit(naturalW, naturalH) {
+        const w = Math.max(naturalW, 1);
+        const h = Math.max(naturalH, 1);
+        return Math.min((wrapW - pad) / w, (wrapH - pad) / h);
+      }
+      function fitIframeRoot() {
+        const root = doc.documentElement;
+        if (!root) return;
+        root.style.width = wrapW + 'px';
+        root.style.height = wrapH + 'px';
+        root.style.overflow = 'hidden';
+        if (body) {
+          body.style.width = wrapW + 'px';
+          body.style.height = wrapH + 'px';
+        }
+      }
+      function scaleElementContain(el, naturalW, naturalH) {
+        el.style.transform = 'none';
+        el.style.transformOrigin = 'center center';
+        const fit = containFit(naturalW, naturalH);
+        el.style.transform = 'scale(' + fit + ')';
+        return fit;
+      }
+      function previewMeetSvg(svg) {
+        if (!svg) return;
+        const par = svg.getAttribute('preserveAspectRatio') || '';
+        if (/slice/i.test(par)) {
+          svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        } else if (!par) {
+          svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        }
+      }
+      function expandSvgViewBoxForOverflow(svg, focusSelector) {
+        if (!svg || svg.dataset.pelikanViewExpanded === '1') return;
+        if (!svg.dataset.pelikanViewBase) {
+          const raw = svg.getAttribute('viewBox');
+          if (raw) svg.dataset.pelikanViewBase = raw;
+        }
+        const parts = (svg.dataset.pelikanViewBase || '').trim().split(/ +/).map(Number);
+        if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n))) return;
+        const vx = parts[0];
+        const vy = parts[1];
+        const vw = parts[2];
+        const vh = parts[3];
+        let bb = null;
+        const focus = svg.querySelector(focusSelector || '#ride');
+        if (focus) {
+          try { bb = focus.getBBox(); } catch (e) { bb = null; }
+        }
+        if (!bb || bb.width < 1) {
+          try { bb = svg.getBBox(); } catch (e) { bb = null; }
+        }
+        const pad = 24;
+        const lf = 0.06;
+        if (!bb || bb.width < 1) {
+          svg.setAttribute('viewBox', (vx - vw * lf) + ' ' + vy + ' ' + (vw * (1 + lf)) + ' ' + vh);
+          svg.dataset.pelikanViewExpanded = '1';
+          return;
+        }
+        const needX0 = bb.x - pad < vx;
+        const needY0 = bb.y - pad < vy;
+        const needX1 = bb.x + bb.width + pad > vx + vw;
+        const needY1 = bb.y + bb.height + pad > vy + vh;
+        let x0 = vx;
+        let y0 = vy;
+        let x1 = vx + vw;
+        let y1 = vy + vh;
+        if (needX0) x0 = Math.min(vx, bb.x - pad);
+        if (needY0) y0 = Math.min(vy, bb.y - pad);
+        if (needX1) x1 = Math.max(vx + vw, bb.x + bb.width + pad);
+        if (needY1) y1 = Math.max(vy + vh, bb.y + bb.height + pad);
+        if (!needX0 && !needY0 && !needX1 && !needY1) {
+          x0 = vx - vw * lf;
+          x1 = vx + vw;
+        }
+        svg.setAttribute('viewBox', x0 + ' ' + y0 + ' ' + (x1 - x0) + ' ' + (y1 - y0));
+        svg.dataset.pelikanViewExpanded = '1';
+      }
+      function svgContentBBox(svg) {
+        const picks = ['#ride', '#scene', '#pelican', '#bicycle', 'g[id="ride"]'];
+        for (let i = 0; i < picks.length; i += 1) {
+          const node = svg.querySelector(picks[i]);
+          if (!node) continue;
+          try {
+            const b = node.getBBox();
+            if (b && b.width > 1 && b.height > 1) return b;
+          } catch (e) { /* anonymous render */ }
+        }
+        const vb = svg.viewBox && svg.viewBox.baseVal;
+        const vbW = (vb && vb.width > 0) ? vb.width : 0;
+        let root = null;
+        try { root = svg.getBBox(); } catch (e) { root = null; }
+        if (root && root.width > 1 && root.height > 1 && (!vbW || root.width <= vbW * 1.2)) {
+          return root;
+        }
+        let best = null;
+        svg.querySelectorAll(':scope > g').forEach((g) => {
+          try {
+            const b = g.getBBox();
+            if (!best || b.width * b.height > best.width * best.height) best = b;
+          } catch (e) { /* skip */ }
+        });
+        return best || root;
+      }
+      function tightenSvgToContent(svg, padFrac, opts) {
+        if (!svg || svg.dataset.pelikanTightened === '1') return null;
+        const allowSparse = !(opts && opts.allowSparse === false);
+        const vb = svg.viewBox && svg.viewBox.baseVal;
+        let vbX = (vb && vb.width > 0) ? vb.x : 0;
+        let vbY = (vb && vb.height > 0) ? vb.y : 0;
+        let vbW = (vb && vb.width > 0) ? vb.width : 0;
+        let vbH = (vb && vb.height > 0) ? vb.height : 0;
+        if (!vbW || !vbH) {
+          vbW = parseFloat(svg.getAttribute('width')) || 0;
+          vbH = parseFloat(svg.getAttribute('height')) || 0;
+          vbX = 0;
+          vbY = 0;
+        }
+        if (!vbW || !vbH) return null;
+        const bb = svgContentBBox(svg);
+        if (!bb || bb.width < 1 || bb.height < 1) return null;
+        const pf = padFrac == null ? 0.08 : padFrac;
+        const vbArea = vbW * vbH;
+        const bbArea = bb.width * bb.height;
+        const overflow = bb.x < vbX || bb.y < vbY
+          || bb.x + bb.width > vbX + vbW || bb.y + bb.height > vbY + vbH;
+        const sparse = allowSparse && bbArea / vbArea < 0.38;
+        if (!overflow && !sparse) return { w: vbW, h: vbH };
+        let x0 = overflow ? Math.min(vbX, bb.x) : bb.x;
+        let y0 = overflow ? Math.min(vbY, bb.y) : bb.y;
+        let x1 = overflow ? Math.max(vbX + vbW, bb.x + bb.width) : bb.x + bb.width;
+        let y1 = overflow ? Math.max(vbY + vbH, bb.y + bb.height) : bb.y + bb.height;
+        if (!overflow) {
+          x0 = bb.x;
+          y0 = bb.y;
+          x1 = bb.x + bb.width;
+          y1 = bb.y + bb.height;
+        }
+        const pw = (x1 - x0) * (1 + 2 * pf);
+        const ph = (y1 - y0) * (1 + 2 * pf);
+        const px = x0 - (x1 - x0) * pf;
+        const py = y0 - (y1 - y0) * pf;
+        svg.setAttribute('viewBox', px + ' ' + py + ' ' + pw + ' ' + ph);
+        svg.dataset.pelikanTightened = '1';
+        return { w: pw, h: ph };
+      }
+      function svgNaturalSize(svg) {
+        const vb = svg.viewBox && svg.viewBox.baseVal;
+        if (vb && vb.width > 0 && vb.height > 0) {
+          return { w: vb.width, h: vb.height };
+        }
+        const aw = parseFloat(svg.getAttribute('width')) || svg.offsetWidth || 1;
+        const ah = parseFloat(svg.getAttribute('height')) || svg.offsetHeight || 1;
+        return { w: aw, h: ah };
+      }
+      function applyFluidSvg(svg, opts) {
+        previewMeetSvg(svg);
+        if (opts && opts.tighten === true) tightenSvgToContent(svg, null, opts);
+        svg.style.display = 'block';
+        svg.style.transform = 'none';
+        svg.style.setProperty('width', '100%', 'important');
+        svg.style.setProperty('height', 'auto', 'important');
+        svg.style.setProperty('max-width', '100%', 'important');
+        svg.style.setProperty('max-height', (wrapH - pad) + 'px', 'important');
+      }
+      function prepareAnimatedScene(sceneEl) {
+        if (!sceneEl || sceneEl.dataset.pelikanScenePrepared === '1') return;
+        if (!doc.getElementById('pelikan-scene-preview')) {
+          const st = doc.createElement('style');
+          st.id = 'pelikan-scene-preview';
+          st.textContent = [
+            '.scene *{animation-play-state:paused!important}',
+            '.bicycle-group{animation:none!important;left:50%!important;margin-left:-120px!important}',
+            '.cloud,.road-lines .line,.ground{animation:none!important}',
+          ].join('');
+          (doc.head || doc.documentElement).appendChild(st);
+        }
+        sceneEl.dataset.pelikanScenePrepared = '1';
+      }
+      function measureSceneContentBox(sceneEl) {
+        if (!sceneEl) return null;
+        const cr = sceneEl.getBoundingClientRect();
+        let minL = Infinity;
+        let minT = Infinity;
+        let maxR = -Infinity;
+        let maxB = -Infinity;
+        let n = 0;
+        sceneEl.querySelectorAll('.bicycle-group, .pelican-group').forEach((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.width < 2 || r.height < 2) return;
+          minL = Math.min(minL, r.left - cr.left);
+          minT = Math.min(minT, r.top - cr.top);
+          maxR = Math.max(maxR, r.right - cr.left);
+          maxB = Math.max(maxB, r.bottom - cr.top);
+          n += 1;
+        });
+        if (!n || !Number.isFinite(minL)) return null;
+        return { x: minL, y: minT, w: maxR - minL, h: maxB - minT };
+      }
+      function cropSceneToContent(sceneEl) {
+        if (!sceneEl) return null;
+        if (sceneEl.dataset.pelikanSceneCropped === '1') {
+          const existing = sceneEl.querySelector('.pelikan-scene-crop');
+          if (!existing) return null;
+          const nw = parseFloat(existing.dataset.pelikanNatW || '0');
+          const nh = parseFloat(existing.dataset.pelikanNatH || '0');
+          if (nw > 4 && nh > 4) return { w: nw, h: nh };
+          return null;
+        }
+        const sw = Math.max(sceneEl.offsetWidth, sceneEl.scrollWidth, 1);
+        const sh = Math.max(sceneEl.offsetHeight, sceneEl.scrollHeight, 1);
+        const box = measureSceneContentBox(sceneEl);
+        if (!box || box.w < 4 || box.h < 4) return null;
+        if (box.w * box.h >= sw * sh * 0.52) return null;
+        const pf = 0.14;
+        let ox = box.x - box.w * pf;
+        let oy = box.y - box.h * pf;
+        let cx = box.x + box.w + box.w * pf;
+        let cy = box.y + box.h + box.h * pf;
+        ox = Math.max(0, ox);
+        oy = Math.max(0, oy);
+        cx = Math.min(sw, cx);
+        cy = Math.min(sh, cy);
+        const cw = Math.max(box.w, cx - ox);
+        const ch = Math.max(box.h, cy - oy);
+        const crop = doc.createElement('div');
+        crop.className = 'pelikan-scene-crop';
+        crop.style.position = 'relative';
+        crop.style.overflow = 'hidden';
+        crop.style.width = cw + 'px';
+        crop.style.height = ch + 'px';
+        crop.style.lineHeight = '0';
+        crop.dataset.pelikanNatW = String(cw);
+        crop.dataset.pelikanNatH = String(ch);
+        const inner = doc.createElement('div');
+        inner.style.position = 'absolute';
+        inner.style.left = (-ox) + 'px';
+        inner.style.top = (-oy) + 'px';
+        inner.style.width = sw + 'px';
+        inner.style.height = sh + 'px';
+        while (sceneEl.firstChild) inner.appendChild(sceneEl.firstChild);
+        crop.appendChild(inner);
+        sceneEl.appendChild(crop);
+        sceneEl.dataset.pelikanSceneCropped = '1';
+        return { w: cw, h: ch };
+      }
+      function optimizeDocSvgs() {
+        doc.querySelectorAll('svg').forEach((svg) => previewMeetSvg(svg));
+      }
       if (stageOnly) {
         const viewport = doc.querySelector('.stage-view');
         const scene = doc.getElementById('scene');
@@ -97,7 +420,7 @@ document.addEventListener('DOMContentLoaded', function(){
           viewport.style.transform = 'none';
           const w = Math.max(viewport.offsetWidth, scene.getBoundingClientRect().width, 1);
           const h = Math.max(viewport.offsetHeight, scene.getBoundingClientRect().height, 1);
-          viewport.style.transform = 'scale(' + Math.max((wrap.clientWidth - pad) / w, (wrap.clientHeight - pad) / h) + ')';
+          viewport.style.transform = 'scale(' + containFit(w, h) + ')';
           return;
         }
       }
@@ -126,10 +449,10 @@ document.addEventListener('DOMContentLoaded', function(){
             scene.style.height = '100%';
             scene.style.transform = 'none';
             shell.style.transform = 'none';
-            const cover = Math.max((wrapW - pad) / w, (wrapH - pad) / h);
-            shell.style.transform = 'translate(-50%,-50%) scale(' + cover + ')';
+            const fit = Math.min((wrapW - pad) / w, (wrapH - pad) / h);
+            shell.style.transform = 'translate(-50%,-50%) scale(' + fit + ')';
             try {
-              iframe.dataset.pelikanCover = cover.toFixed(4);
+              iframe.dataset.pelikanCover = fit.toFixed(4);
             } catch (e) { /* strict dataset */ }
           }
           return;
@@ -140,8 +463,222 @@ document.addEventListener('DOMContentLoaded', function(){
           viewport.style.transform = 'none';
           const w = Math.max(viewport.offsetWidth, scene.getBoundingClientRect().width, 1);
           const h = Math.max(viewport.offsetHeight, scene.getBoundingClientRect().height, 1);
-          viewport.style.transform = 'scale(' + Math.max((wrap.clientWidth - pad) / w, (wrap.clientHeight - pad) / h) + ')';
+          viewport.style.transform = 'scale(' + containFit(w, h) + ')';
         }
+        return;
+      }
+      if (fixedStage) {
+        const stage = doc.querySelector('.stage');
+        const svg = stage && stage.querySelector('svg');
+        if (stage && svg) {
+          doc.querySelectorAll('.chrome,.caption,.hint,.topbar,.controls').forEach((el) => {
+            el.style.setProperty('display', 'none', 'important');
+          });
+          unwrapFitHost();
+          fitIframeRoot();
+          centerBody();
+          stage.style.position = 'relative';
+          stage.style.inset = 'auto';
+          stage.style.top = '0';
+          stage.style.left = '0';
+          stage.style.right = 'auto';
+          stage.style.bottom = 'auto';
+          stage.style.width = 'auto';
+          stage.style.height = 'auto';
+          stage.style.flex = '0 0 auto';
+          stage.style.transform = 'none';
+          stage.style.lineHeight = '0';
+          stage.style.overflow = 'visible';
+          let fst = doc.getElementById('pelikan-fixed-stage-fit');
+          if (!fst) {
+            fst = doc.createElement('style');
+            fst.id = 'pelikan-fixed-stage-fit';
+            (doc.head || doc.documentElement).appendChild(fst);
+          }
+          fst.textContent = '.stage{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;overflow:visible!important;line-height:0!important}';
+          if (!svg.dataset.pelikanViewBase) {
+            const rawVb = svg.getAttribute('viewBox');
+            if (rawVb) svg.dataset.pelikanViewBase = rawVb;
+          }
+          if (svg.dataset.pelikanViewBase) svg.setAttribute('viewBox', svg.dataset.pelikanViewBase);
+          try { delete svg.dataset.pelikanViewExpanded; } catch (e) { svg.removeAttribute('data-pelikan-view-expanded'); }
+          previewMeetSvg(svg);
+          expandSvgViewBoxForOverflow(svg, '#ride');
+          const staged = svgNaturalSize(svg);
+          const stageFit = containFit(staged.w, staged.h);
+          const dw = Math.round(staged.w * stageFit);
+          const dh = Math.round(staged.h * stageFit);
+          stage.style.width = dw + 'px';
+          stage.style.height = dh + 'px';
+          svg.style.display = 'block';
+          svg.style.width = dw + 'px';
+          svg.style.height = dh + 'px';
+          svg.style.transform = 'none';
+          svg.style.setProperty('max-width', 'none', 'important');
+          svg.style.setProperty('max-height', 'none', 'important');
+          return;
+        }
+      }
+      const sceneEl = primarySceneSvg();
+      if (sceneEl && !stageOnly && !frameOnly && !sceneRoot && !fixedStage) {
+        unwrapFitHost();
+        fitIframeRoot();
+        centerBody();
+        const mount = sceneEl.closest('.stage') || sceneEl.closest('main') || sceneEl;
+        doc.querySelectorAll('body > *').forEach((el) => {
+          if (el === mount || el.tagName === 'SCRIPT' || el.id === 'pelikan-fit-style') return;
+          el.style.setProperty('display', 'none', 'important');
+        });
+        if (mount !== sceneEl) {
+          mount.querySelectorAll(':scope > *').forEach((el) => {
+            if (el === sceneEl) return;
+            if (el.tagName === 'SCRIPT') return;
+            el.style.setProperty('display', 'none', 'important');
+          });
+          mount.style.display = 'block';
+          mount.style.position = 'relative';
+          mount.style.width = 'auto';
+          mount.style.height = 'auto';
+          mount.style.flex = '0 0 auto';
+          mount.style.margin = '0';
+          mount.style.padding = '0';
+          mount.style.transform = 'none';
+          mount.style.overflow = 'visible';
+          mount.style.maxWidth = 'none';
+          mount.style.aspectRatio = 'auto';
+          mount.style.background = 'transparent';
+        }
+        previewMeetSvg(sceneEl);
+        const staged = svgNaturalSize(sceneEl);
+        const stageFit = containFit(staged.w, staged.h);
+        const dw = Math.round(staged.w * stageFit);
+        const dh = Math.round(staged.h * stageFit);
+        mount.style.width = dw + 'px';
+        mount.style.height = dh + 'px';
+        sceneEl.style.display = 'block';
+        sceneEl.style.width = dw + 'px';
+        sceneEl.style.height = dh + 'px';
+        sceneEl.style.transform = 'none';
+        sceneEl.style.setProperty('max-width', 'none', 'important');
+        sceneEl.style.setProperty('max-height', 'none', 'important');
+        return;
+      }
+      const mainMount = body && body.querySelector(':scope > main');
+      const mainSvg = mainMount && mainMount.querySelector(':scope > svg');
+      if (mainMount && mainSvg && !primarySceneSvg() && !stageOnly && !frameOnly && !sceneRoot && !fixedStage) {
+        unwrapFitHost();
+        fitIframeRoot();
+        centerBody();
+        doc.querySelectorAll('body > *').forEach((el) => {
+          if (el === mainMount || el.tagName === 'SCRIPT' || el.id === 'pelikan-fit-style') return;
+          el.style.setProperty('display', 'none', 'important');
+        });
+        mainMount.querySelectorAll(':scope > *').forEach((el) => {
+          if (el === mainSvg || el.tagName === 'SCRIPT') return;
+          el.style.setProperty('display', 'none', 'important');
+        });
+        mainMount.style.display = 'block';
+        mainMount.style.width = 'auto';
+        mainMount.style.height = 'auto';
+        mainMount.style.flex = '0 0 auto';
+        mainMount.style.margin = '0';
+        mainMount.style.padding = '0';
+        mainMount.style.transform = 'none';
+        mainMount.style.overflow = 'visible';
+        mainMount.style.maxWidth = 'none';
+        mainMount.style.background = 'transparent';
+        previewMeetSvg(mainSvg);
+        const mainStaged = svgNaturalSize(mainSvg);
+        const mainFit = containFit(mainStaged.w, mainStaged.h);
+        const mdw = Math.round(mainStaged.w * mainFit);
+        const mdh = Math.round(mainStaged.h * mainFit);
+        mainMount.style.width = mdw + 'px';
+        mainMount.style.height = mdh + 'px';
+        mainSvg.style.display = 'block';
+        mainSvg.style.width = mdw + 'px';
+        mainSvg.style.height = mdh + 'px';
+        mainSvg.style.transform = 'none';
+        mainSvg.style.setProperty('max-width', 'none', 'important');
+        mainSvg.style.setProperty('max-height', 'none', 'important');
+        return;
+      }
+      const sceneWrap = body && body.querySelector(':scope > .scene');
+      if (sceneWrap && !primarySceneSvg() && !stageOnly && !frameOnly && !sceneRoot && !fixedStage) {
+        unwrapFitHost();
+        fitIframeRoot();
+        centerBody();
+        doc.querySelectorAll('body > *').forEach((el) => {
+          if (el === sceneWrap || el.tagName === 'SCRIPT' || el.id === 'pelikan-fit-style') return;
+          el.style.setProperty('display', 'none', 'important');
+        });
+        prepareAnimatedScene(sceneWrap);
+        sceneWrap.style.display = 'block';
+        sceneWrap.style.transform = 'none';
+        sceneWrap.style.transformOrigin = 'center center';
+        sceneWrap.style.flex = '0 0 auto';
+        sceneWrap.style.margin = '0';
+        void sceneWrap.offsetWidth;
+        const cropped = cropSceneToContent(sceneWrap);
+        if (cropped) {
+          const cropEl = sceneWrap.querySelector('.pelikan-scene-crop');
+          const fit = containFit(cropped.w, cropped.h);
+          const dw = Math.round(cropped.w * fit);
+          const dh = Math.round(cropped.h * fit);
+          sceneWrap.style.width = dw + 'px';
+          sceneWrap.style.height = dh + 'px';
+          sceneWrap.style.transform = 'none';
+          if (cropEl) {
+            cropEl.style.width = dw + 'px';
+            cropEl.style.height = dh + 'px';
+            const inner = cropEl.firstElementChild;
+            if (inner) {
+              inner.style.transform = 'scale(' + fit + ')';
+              inner.style.transformOrigin = 'top left';
+            }
+          }
+          return;
+        }
+        const sw = Math.max(sceneWrap.scrollWidth, sceneWrap.offsetWidth, 1);
+        const sh = Math.max(sceneWrap.scrollHeight, sceneWrap.offsetHeight, 1);
+        const sceneFit = containFit(sw, sh);
+        sceneWrap.style.width = Math.round(sw * sceneFit) + 'px';
+        sceneWrap.style.height = Math.round(sh * sceneFit) + 'px';
+        sceneWrap.style.transform = 'none';
+        return;
+      }
+      const gameRoot = doc.getElementById('game-container');
+      if (gameRoot && !stageOnly && !frameOnly && !sceneRoot && !fixedStage) {
+        unwrapFitHost();
+        fitIframeRoot();
+        centerBody();
+        const gst = doc.getElementById('pelikan-game-fit');
+        if (gst) gst.remove();
+        const ngst = doc.createElement('style');
+        ngst.id = 'pelikan-game-fit';
+        ngst.textContent = [
+          'html,body{overflow:hidden!important;margin:0!important;padding:0!important;',
+          'width:' + wrapW + 'px!important;height:' + wrapH + 'px!important;}',
+          '#game-container{max-width:480px!important;width:100%!important;margin:0 auto!important;',
+          'height:' + wrapH + 'px!important;max-height:100%!important;box-sizing:border-box!important;',
+          'transform-origin:center center!important;}',
+          '#game-canvas{width:100%!important;height:100%!important;}',
+        ].join('');
+        (doc.head || doc.documentElement).appendChild(ngst);
+        gameRoot.style.transform = 'none';
+        gameRoot.style.flex = '0 0 auto';
+        const w = Math.max(gameRoot.offsetWidth, 320);
+        const h = Math.max(gameRoot.scrollHeight, gameRoot.offsetHeight, wrapH);
+        scaleElementContain(gameRoot, w, h);
+        return;
+      }
+      const loneSvg = body && body.children.length === 1 && body.firstElementChild
+        && body.firstElementChild.localName === 'svg'
+        ? body.firstElementChild : null;
+      if (loneSvg && !stageOnly && !frameOnly && !sceneRoot && !fixedStage) {
+        unwrapFitHost();
+        fitIframeRoot();
+        centerBody();
+        applyFluidSvg(loneSvg, { tighten: false });
         return;
       }
       let host = doc.getElementById('pelikan-fit-host');
@@ -154,9 +691,15 @@ document.addEventListener('DOMContentLoaded', function(){
         body.appendChild(host);
       }
       host.style.transform = 'none';
+      centerBody();
+      host.style.display = 'inline-block';
+      host.style.lineHeight = '0';
+      host.style.transformOrigin = 'center center';
+      fitIframeRoot();
+      optimizeDocSvgs();
       const w = Math.max(host.scrollWidth, host.offsetWidth, 1);
       const h = Math.max(host.scrollHeight, host.offsetHeight, 1);
-      host.style.transform = 'scale(' + Math.min((wrapW - pad) / w, (wrapH - pad) / h) + ')';
+      scaleElementContain(host, w, h);
     };
     try { resize(); } catch (e) { console.warn('pelikan fitPreview', e); }
     iframe._pelikanResize = resize;
@@ -285,41 +828,35 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   function focusFsFrameForPlay() {
-    if (!fsFrame || !fsRoot || fsRoot.dataset.playMode !== "1") return;
+    if (!fsFrame || !fsRoot || fsRoot.dataset.playMode !== '1') return;
     try { fsFrame.focus({ preventScroll: true }); } catch (e) {}
     try {
-      var w = fsFrame.contentWindow;
-      var d = fsFrame.contentDocument;
+      const w = fsFrame.contentWindow;
+      const d = fsFrame.contentDocument;
       if (w) w.focus();
       if (d) {
-        var canvas = d.querySelector("canvas");
-        if (canvas && typeof canvas.focus === "function") canvas.focus();
+        const canvas = d.querySelector('canvas');
+        if (canvas && typeof canvas.focus === 'function') canvas.focus();
       }
     } catch (e) { /* sandbox */ }
-  }
-
-  function fsCaptionFrom(el) {
-    if (!el) return '';
-    var node = el.closest('[data-fs-caption]');
-    return node && node.dataset.fsCaption ? node.dataset.fsCaption : '';
   }
 
   function openFs(href, caption) {
     if (!fsRoot || !fsFrame || !href) return;
     if (fsMeta) fsMeta.textContent = caption || '';
     fsFrame.src = href;
-    fsRoot.classList.remove("is-hidden");
-    document.body.classList.add("pelikan-fs-open");
+    fsRoot.classList.remove('is-hidden');
+    document.body.classList.add('pelikan-fs-open');
     if (!fsHistoryPushed) {
-      history.pushState({ pelikanFs: true }, "");
+      history.pushState({ pelikanFs: true }, '');
       fsHistoryPushed = true;
     }
-    var startAnim = function () {
+    const startAnim = () => {
       kickPreviewAnimation(fsFrame);
       focusFsFrameForPlay();
     };
-    fsFrame.addEventListener("load", startAnim, { once: true });
-    [120, 500, 1200].forEach(function (t) { setTimeout(startAnim, t); });
+    fsFrame.addEventListener('load', startAnim, { once: true });
+    [120, 500, 1200].forEach((t) => setTimeout(startAnim, t));
   }
 
   if (fsClose) fsClose.addEventListener('click', () => closeFs(false));
@@ -339,6 +876,12 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   function startSequentialAnimations() {
+    if (board.dataset.staticPreview === '1') {
+      visibleItemsInPaintOrder().forEach((item) => {
+        item.dataset.animationReady = '1';
+      });
+      return;
+    }
     let ordered = visibleItemsInPaintOrder();
     let index = 0;
     let inflight = null;
@@ -390,8 +933,8 @@ document.addEventListener('DOMContentLoaded', function(){
         if (!wrap || !thumb) { index += 1; continue; }
         const src = wrap.dataset.previewSrc;
         if (!src) { index += 1; continue; }
-        const w = Math.max(wrap.clientWidth, 280);
-        const h = Math.max(wrap.clientHeight, 200);
+        const w = Math.max(wrap.clientWidth, 300);
+        const h = Math.max(wrap.clientHeight, Math.round(w / 1.5));
         preloadHost.style.width = w + 'px';
         preloadHost.style.height = h + 'px';
         preloadHost.replaceChildren();
@@ -547,16 +1090,6 @@ document.addEventListener('DOMContentLoaded', function(){
     return (a.dataset.title || '').localeCompare(b.dataset.title || '', 'de');
   }
 
-  const PREFERRED_VENDOR_ORDER = ['Alibaba', 'Google', 'OpenAI'];
-  function vendorSortKey(name) {
-    const idx = PREFERRED_VENDOR_ORDER.indexOf(name);
-    return idx >= 0 ? idx : PREFERRED_VENDOR_ORDER.length;
-  }
-
-  function compareByName(a, b) {
-    return (a.dataset.title || '').localeCompare(b.dataset.title || '', 'de');
-  }
-
   function compareReleaseTiebreak(a, b) {
     const ga = a.dataset.modelGroup || '';
     const gb = b.dataset.modelGroup || '';
@@ -571,6 +1104,16 @@ document.addEventListener('DOMContentLoaded', function(){
     const tb = Number(b.dataset.mtime || '0');
     if (ta !== tb) return ta - tb;
     return compareByName(a, b);
+  }
+
+  const PREFERRED_VENDOR_ORDER = ['Alibaba', 'Google', 'OpenAI'];
+  function vendorSortKey(name) {
+    const idx = PREFERRED_VENDOR_ORDER.indexOf(name);
+    return idx >= 0 ? idx : PREFERRED_VENDOR_ORDER.length;
+  }
+
+  function compareByName(a, b) {
+    return (a.dataset.title || '').localeCompare(b.dataset.title || '', 'de');
   }
 
   function compareByRelease(a, b) {
@@ -590,8 +1133,8 @@ document.addEventListener('DOMContentLoaded', function(){
   function compareByLikes(a, b) {
     const la = likeCount(a);
     const lb = likeCount(b);
-    if (la !== lb) return lb - la;
-    return compareReleaseTiebreak(a, b);
+    if (lb !== la) return lb - la;
+    return compareByRelease(a, b);
   }
 
   function refitVisibleLivePreviews() {

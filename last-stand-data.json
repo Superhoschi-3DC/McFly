@@ -1,0 +1,27 @@
+{
+  "generated_at": "2026-12-24T09:06:04.648083+00:00",
+  "prompt": "Baue ein kleines Handyspiel \"Last Stand\" gegen Zombies mit HTML, CSS und JavaScript.\n\nTechnik:\n- Ordner \"last-stand\" mit index.html, style.css und den JS-Dateien, sinnvoll aufgeteilt\n- Läuft per Doppelklick auf index.html (file://): kein Server, kein Build,\n  keine ES-Module, kein fetch\n- Keine externen Bibliotheken, Bilder oder Sounds. Grafik selbst mit Canvas\n  zeichnen, Sound optional per Web Audio\n- Hochformat, für Touch gebaut, auch mit der Maus spielbar\n\nSpiel:\n- Der Spieler steht unten hinter einer Barrikade, Zombies kommen von oben\n- Tippen/Halten zielt und schießt, Magazin mit Nachladen\n- Mindestens 3 Zombie-Typen, die sich in Aussehen und Verhalten unterscheiden\n- Wellen mit steigender Schwierigkeit\n- Nach jeder Welle 1 von 3 Upgrades wählen\n- Startbildschirm, Pause, Game Over mit Neustart, gespeicherter Highscore\n\nMach es so gut, wie du kannst: Spielgefühl, Animationen und Treffer-Feedback\nzählen. Stelle keine Rückfragen und liefere alle Dateien vollständig.\n\nAbgabe:\n- Packe am Ende den ganzen Ordner \"last-stand\" in \"last-stand.zip\" und stelle\n  die Datei zum Download bereit\n- Falls du keine Dateien erzeugen kannst: gib jede Datei einzeln mit ihrem Pfad\n  vollständig aus und behaupte nicht, es gäbe einen Download",
+  "card_count": 5,
+  "entries": [
+    {
+      "filename": "Last Stand - OpenAI - ChatGPT Nachdenken Chat.html",
+      "title": "ChatGPT - Nachdenken - Chat"
+    },
+    {
+      "filename": "Last Stand - Google - Gemini Auto Chat.html",
+      "title": "Gemini - Auto - Chat"
+    },
+    {
+      "filename": "Last Stand - xAi - Grok Schnell Chat.html",
+      "title": "Grok - Schnell - Chat"
+    },
+    {
+      "filename": "Last Stand - Alibaba - Qwen Denken Chat.html",
+      "title": "Qwen - Denken - Chat"
+    },
+    {
+      "filename": "Last Stand - Anthropic - Sonnet 5.6 Mittel Chat.html",
+      "title": "Sonnet 5.6 - Mittel - Chat"
+    }
+  ]
+}
