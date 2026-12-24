@@ -1249,10 +1249,12 @@ body.pelikan-page .pelikan-fs-close{position:relative;z-index:1;}
 .pelikan-item-meta-sub .pelikan-item-runtime{margin:0;margin-left:auto;flex:0 0 auto;text-align:right;white-space:nowrap;}
 .timeline-note .timeline-segment {
   display: block;
+  padding-left: 1.25rem;
 }
 
 .timeline-note .timeline-segment strong {
   display: block;
+  margin-left: -1.25rem;
 }
 
 .timeline-note .timeline-segment + .timeline-segment {
