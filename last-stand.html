@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1f3a">
+  <title>Last Stand (Game) — Superhoschi@3DC</title>
+  <meta name="description" content="Last Stand (Game), 5 HTML-Spiele.">
+  <link rel="stylesheet" href="site.css?v=25">
+</head>
+<body class="pelikan-page">
+  <a class="skip" href="#inhalt">Zum Inhalt</a>
+  <div class="shell shell-wide">
+    <nav class="rail" aria-label="Seiten">
+      <ul>
+        <li><a href="index.html">Start</a></li>
+        <li><a href="mk26.html">McFly Benchmark</a></li>
+        <li><a href="pelikan.html">Pelikan</a></li>
+        <li><a href="last-stand.html" aria-current="page">Last Stand (Game)</a></li>
+        <li hidden><a href="mmlu.html">MMLU</a></li>
+      </ul>
+    </nav>
+    <main id="inhalt" class="stage">
+
+      <article class="card">
+        <h1>Last Stand (Game)</h1>
+        
+        <div class="prompt-collapsible is-collapsed">
+        <div class="prompt-block">
+          <details class="fold prompt-expand-control">
+            <summary aria-label="Prompt ein- oder ausklappen"></summary>
+          </details>
+          <pre><code id="prompt-text" lang="de" translate="no" spellcheck="false"><span class="prompt-preview-line">Baue ein kleines Handyspiel &quot;Last Stand&quot; gegen Zombies mit HTML, CSS und JavaScript.</span>
+<span class="prompt-preview-rest">
+Technik:
+- Ordner &quot;last-stand&quot; mit index.html, style.css und den JS-Dateien, sinnvoll aufgeteilt
+- Läuft per Doppelklick auf index.html (file://): kein Server, kein Build,
+  keine ES-Module, kein fetch
+- Keine externen Bibliotheken, Bilder oder Sounds. Grafik selbst mit Canvas
+  zeichnen, Sound optional per Web Audio
+- Hochformat, für Touch gebaut, auch mit der Maus spielbar
+
+Spiel:
+- Der Spieler steht unten hinter einer Barrikade, Zombies kommen von oben
+- Tippen/Halten zielt und schießt, Magazin mit Nachladen
+- Mindestens 3 Zombie-Typen, die sich in Aussehen und Verhalten unterscheiden
+- Wellen mit steigender Schwierigkeit
+- Nach jeder Welle 1 von 3 Upgrades wählen
+- Startbildschirm, Pause, Game Over mit Neustart, gespeicherter Highscore
+
+Mach es so gut, wie du kannst: Spielgefühl, Animationen und Treffer-Feedback
+zählen. Stelle keine Rückfragen und liefere alle Dateien vollständig.
+
+Abgabe:
+- Packe am Ende den ganzen Ordner &quot;last-stand&quot; in &quot;last-stand.zip&quot; und stelle
+  die Datei zum Download bereit
+- Falls du keine Dateien erzeugen kannst: gib jede Datei einzeln mit ihrem Pfad
+  vollständig aus und behaupte nicht, es gäbe einen Download</span></code></pre>
+          <div class="prompt-actions">
+            <button type="button" class="copy" id="copy-prompt">Kopieren</button>
+          </div>
+        </div>
+        <p id="copy-status" class="status" role="status"></p>
+        </div>
+      </article>
+      <div class='pelikan-toolbar'>
+        <label>Hersteller
+          <select id='pelikan-filter-manufacturer'>
+            <option value=''>Alle</option><option value='Alibaba'>Alibaba</option><option value='Anthropic'>Anthropic</option><option value='Google'>Google</option><option value='OpenAI'>OpenAI</option><option value='xAI'>xAI</option>
+          </select>
+        </label>
+        <label>Modell
+          <select id='pelikan-filter-modell'>
+            <option value=''>Alle</option><option value='chatgpt-nachdenken-chat'>ChatGPT - Nachdenken - Chat</option><option value='gemini-auto-chat'>Gemini - Auto - Chat</option><option value='grok-schnell-chat'>Grok - Schnell - Chat</option><option value='qwen-denken-chat'>Qwen - Denken - Chat</option><option value='sonnet-5.6'>Sonnet 5.6 - Mittel - Chat</option>
+          </select>
+        </label>
+        <label>Herkunft
+          <select id='pelikan-filter-origin'>
+            <option value=''>Alles</option>
+            <option value='cloud'>Cloud</option>
+            <option value='local'>Local</option>
+          </select>
+        </label>
+        <label>Sortierung
+          <select id='pelikan-filter-sort' autocomplete='off'>
+            <option value='vendor-model'>Hersteller-Modell</option>
+            <option value='release' selected>Veröffentlichungsdatum</option>
+          </select>
+        </label>
+        <button type='button' class='pelikan-filter-reset' id='pelikan-filter-reset'>Reset</button>
+      </div>
+      <div id='pelikan-board' class='pelikan-board' data-gallery-votes='last-stand'
+        data-vote-mode='export' data-static-preview='1'>
+
+            <section class='pelikan-vendor-section' data-group-key='all' data-manufacturer=''>
+              <h2 class='pelikan-vendor-title'>Alle Modelle</h2>
+              <div class='pelikan-vendor-break' aria-hidden='true'></div>
+              <div class='pelikan-row'>
+      <article class='pelikan-item panel card'
+        data-manufacturer='OpenAI'
+        data-modell='chatgpt-nachdenken-chat'
+        data-modell-label='ChatGPT - Nachdenken - Chat'
+        data-origin='cloud'
+        data-title='ChatGPT - Nachdenken - Chat'
+        data-mtime='1797974066.653466'
+        data-strength='50'
+        data-version='0'
+        data-release='1796083200.0'
+        data-model-group='cloud:chatgpt nachdenken'
+        data-thinking='0'
+        data-row-slot='99'>
+        <header class='pelikan-item-head'>
+          <div class='pelikan-item-titles'>
+            
+            <div class='pelikan-item-title-row'>
+              <h3 class='pelikan-item-title'>ChatGPT</h3>
+            </div>
+            <div class='pelikan-item-meta-sub'>
+              <span class='pelikan-item-thinking'>Nachdenken</span>
+              <span class='pelikan-item-runtime is-empty'></span>
+            </div>
+            <div class='pelikan-item-meta-sub pelikan-item-origin-row'>
+              <span class='pelikan-item-origin'>Chat</span>
+              <span class='pelikan-item-release'>12/2026</span>
+            </div>
+          </div>
+          
+          <div class='pelikan-item-actions'>
+            <button type='button' class='button pelikan-fullscreen'
+              data-fs='last-stand/files/Last%20Stand%20-%20OpenAI%20-%20ChatGPT%20Nachdenken%20Chat.html' data-fs-caption='ChatGPT - Chat · Nachdenken'
+              >Spielen</button>
+            
+          <div class='pelikan-item-votes' data-vote-key='Last Stand - OpenAI - ChatGPT Nachdenken Chat.html' data-like='1' data-dislike='0'>
+            <button type='button' class='pelikan-vote pelikan-vote-like' aria-label='Gefällt mir'>
+              <span class='pelikan-vote-icon' aria-hidden='true'>👍</span>
+              <span class='pelikan-vote-count'>1</span>
+            </button>
+            <button type='button' class='pelikan-vote pelikan-vote-dislike' aria-label='Gefällt mir nicht'>
+              <span class='pelikan-vote-icon' aria-hidden='true'>👎</span>
+              <span class='pelikan-vote-count'>0</span>
+            </button>
+          </div>
+          </div>
+        </header>
+        <div class='pelikan-preview-wrap pelikan-preview-play' data-fullscreen='last-stand/files/Last%20Stand%20-%20OpenAI%20-%20ChatGPT%20Nachdenken%20Chat.html' data-fs-caption='ChatGPT - Chat · Nachdenken'
+          data-preview-src='last-stand/files/Last%20Stand%20-%20OpenAI%20-%20ChatGPT%20Nachdenken%20Chat.html'
+          data-stage-only='0'
+          data-frame-only='0'
+          data-scene-root='0'
+          data-fixed-stage='0' style='background:#0b1012' tabindex='0' role='button'
+          aria-label='Spiel öffnen'>
+          <img class='pelikan-thumb' src='last-stand/thumbs/Last%20Stand%20-%20OpenAI%20-%20ChatGPT%20Nachdenken%20Chat.html.jpg' style='background:#0b1012'
+            alt='Vorschau ChatGPT - Nachdenken - Chat' loading='eager' decoding='async' width='420' height='280'>
+          <div class='pelikan-live-slot' aria-hidden='true'></div>
+        </div>
+      </article>
+    
+
+      <article class='pelikan-item panel card'
+        data-manufacturer='Google'
+        data-modell='gemini-auto-chat'
+        data-modell-label='Gemini - Auto - Chat'
+        data-origin='cloud'
+        data-title='Gemini - Auto - Chat'
+        data-mtime='1797974066.659556'
+        data-strength='50'
+        data-version='0'
+        data-release='1796083200.0'
+        data-model-group='cloud:gemini auto'
+        data-thinking='0'
+        data-row-slot='99'>
+        <header class='pelikan-item-head'>
+          <div class='pelikan-item-titles'>
+            
+            <div class='pelikan-item-title-row'>
+              <h3 class='pelikan-item-title'>Gemini</h3>
+            </div>
+            <div class='pelikan-item-meta-sub'>
+              <span class='pelikan-item-thinking'>Auto</span>
+              <span class='pelikan-item-runtime is-empty'></span>
+            </div>
+            <div class='pelikan-item-meta-sub pelikan-item-origin-row'>
+              <span class='pelikan-item-origin'>Chat</span>
+              <span class='pelikan-item-release'>12/2026</span>
+            </div>
+          </div>
+          
+          <div class='pelikan-item-actions'>
+            <button type='button' class='button pelikan-fullscreen'
+              data-fs='last-stand/files/Last%20Stand%20-%20Google%20-%20Gemini%20Auto%20Chat.html' data-fs-caption='Gemini - Chat · Auto'
+              >Spielen</button>
+            
+          <div class='pelikan-item-votes' data-vote-key='Last Stand - Google - Gemini Auto Chat.html' data-like='0' data-dislike='1'>
+            <button type='button' class='pelikan-vote pelikan-vote-like' aria-label='Gefällt mir'>
+              <span class='pelikan-vote-icon' aria-hidden='true'>👍</span>
+              <span class='pelikan-vote-count'>0</span>
+            </button>
+            <button type='button' class='pelikan-vote pelikan-vote-dislike' aria-label='Gefällt mir nicht'>
+              <span class='pelikan-vote-icon' aria-hidden='true'>👎</span>
+              <span class='pelikan-vote-count'>1</span>
+            </button>
+          </div>
+          </div>
+        </header>
+        <div class='pelikan-preview-wrap pelikan-preview-play' data-fullscreen='last-stand/files/Last%20Stand%20-%20Google%20-%20Gemini%20Auto%20Chat.html' data-fs-caption='Gemini - Chat · Auto'
+          data-preview-src='last-stand/files/Last%20Stand%20-%20Google%20-%20Gemini%20Auto%20Chat.html'
+          data-stage-only='0'
+          data-frame-only='0'
+          data-scene-root='0'
+          data-fixed-stage='0' style='background:var(--bg)' tabindex='0' role='button'
+          aria-label='Spiel öffnen'>
+          <img class='pelikan-thumb' src='last-stand/thumbs/Last%20Stand%20-%20Google%20-%20Gemini%20Auto%20Chat.html.jpg' style='background:var(--bg)'
+            alt='Vorschau Gemini - Auto - Chat' loading='eager' decoding='async' width='420' height='280'>
+          <div class='pelikan-live-slot' aria-hidden='true'></div>
+        </div>
+      </article>
+    
+
+      <article class='pelikan-item panel card'
+        data-manufacturer='xAI'
+        data-modell='grok-schnell-chat'
+        data-modell-label='Grok - Schnell - Chat'
+        data-origin='cloud'
+        data-title='Grok - Schnell - Chat'
+        data-mtime='1797974066.661783'
+        data-strength='32'
+        data-version='0'
+        data-release='1796083200.0'
+        data-model-group='cloud:grok schnell'
+        data-thinking='0'
+        >
+        <header class='pelikan-item-head'>
+          <div class='pelikan-item-titles'>
+            
+            <div class='pelikan-item-title-row'>
+              <h3 class='pelikan-item-title'>Grok</h3>
+            </div>
+            <div class='pelikan-item-meta-sub'>
+              <span class='pelikan-item-thinking'>Schnell</span>
+              <span class='pelikan-item-runtime is-empty'></span>
+            </div>
+            <div class='pelikan-item-meta-sub pelikan-item-origin-row'>
+              <span class='pelikan-item-origin'>Chat</span>
+              <span class='pelikan-item-release'>12/2026</span>
+            </div>
+          </div>
+          
+          <div class='pelikan-item-actions'>
+            <button type='button' class='button pelikan-fullscreen'
+              data-fs='last-stand/files/Last%20Stand%20-%20xAi%20-%20Grok%20Schnell%20Chat.html' data-fs-caption='Grok - Chat · Schnell'
+              >Spielen</button>
+            
+          <div class='pelikan-item-votes' data-vote-key='Last Stand - xAi - Grok Schnell Chat.html' data-like='0' data-dislike='0'>
+            <button type='button' class='pelikan-vote pelikan-vote-like' aria-label='Gefällt mir'>
+              <span class='pelikan-vote-icon' aria-hidden='true'>👍</span>
+              <span class='pelikan-vote-count'>0</span>
+            </button>
+            <button type='button' class='pelikan-vote pelikan-vote-dislike' aria-label='Gefällt mir nicht'>
+              <span class='pelikan-vote-icon' aria-hidden='true'>👎</span>
+              <span class='pelikan-vote-count'>0</span>
+            </button>
+          </div>
+          </div>
+        </header>
+        <div class='pelikan-preview-wrap pelikan-preview-play' data-fullscreen='last-stand/files/Last%20Stand%20-%20xAi%20-%20Grok%20Schnell%20Chat.html' data-fs-caption='Grok - Chat · Schnell'
+          data-preview-src='last-stand/files/Last%20Stand%20-%20xAi%20-%20Grok%20Schnell%20Chat.html'
+          data-stage-only='0'
+          data-frame-only='0'
+          data-scene-root='0'
+          data-fixed-stage='0' style='background:#0a0a0f' tabindex='0' role='button'
+          aria-label='Spiel öffnen'>
+          <img class='pelikan-thumb' src='last-stand/thumbs/Last%20Stand%20-%20xAi%20-%20Grok%20Schnell%20Chat.html.jpg' style='background:#0a0a0f'
+            alt='Vorschau Grok - Schnell - Chat' loading='eager' decoding='async' width='420' height='280'>
+          <div class='pelikan-live-slot' aria-hidden='true'></div>
+        </div>
+      </article>
+    
+
+      <article class='pelikan-item panel card'
+        data-manufacturer='Alibaba'
+        data-modell='qwen-denken-chat'
+        data-modell-label='Qwen - Denken - Chat'
+        data-origin='cloud'
+        data-title='Qwen - Denken - Chat'
+        data-mtime='1797974066.649651'
+        data-strength='50'
+        data-version='0'
+        data-release='1796083200.0'
+        data-model-group='cloud:qwen denken'
+        data-thinking='0'
+        data-row-slot='99'>
+        <header class='pelikan-item-head'>
+          <div class='pelikan-item-titles'>
+            
+            <div class='pelikan-item-title-row'>
+              <h3 class='pelikan-item-title'>Qwen</h3>
+            </div>
+            <div class='pelikan-item-meta-sub'>
+              <span class='pelikan-item-thinking'>Denken</span>
+              <span class='pelikan-item-runtime is-empty'></span>
+            </div>
+            <div class='pelikan-item-meta-sub pelikan-item-origin-row'>
+              <span class='pelikan-item-origin'>Chat</span>
+              <span class='pelikan-item-release'>12/2026</span>
+            </div>
+          </div>
+          
+          <div class='pelikan-item-actions'>
+            <button type='button' class='button pelikan-fullscreen'
+              data-fs='last-stand/files/Last%20Stand%20-%20Alibaba%20-%20Qwen%20Denken%20Chat.html' data-fs-caption='Qwen - Chat · Denken'
+              >Spielen</button>
+            
+          <div class='pelikan-item-votes' data-vote-key='Last Stand - Alibaba - Qwen Denken Chat.html' data-like='0' data-dislike='1'>
+            <button type='button' class='pelikan-vote pelikan-vote-like' aria-label='Gefällt mir'>
+              <span class='pelikan-vote-icon' aria-hidden='true'>👍</span>
+              <span class='pelikan-vote-count'>0</span>
+            </button>
+            <button type='button' class='pelikan-vote pelikan-vote-dislike' aria-label='Gefällt mir nicht'>
+              <span class='pelikan-vote-icon' aria-hidden='true'>👎</span>
+              <span class='pelikan-vote-count'>1</span>
+            </button>
+          </div>
+          </div>
+        </header>
+        <div class='pelikan-preview-wrap pelikan-preview-play' data-fullscreen='last-stand/files/Last%20Stand%20-%20Alibaba%20-%20Qwen%20Denken%20Chat.html' data-fs-caption='Qwen - Chat · Denken'
+          data-preview-src='last-stand/files/Last%20Stand%20-%20Alibaba%20-%20Qwen%20Denken%20Chat.html'
+          data-stage-only='0'
+          data-frame-only='0'
+          data-scene-root='0'
+          data-fixed-stage='0' style='background:#111' tabindex='0' role='button'
+          aria-label='Spiel öffnen'>
+          <img class='pelikan-thumb' src='last-stand/thumbs/Last%20Stand%20-%20Alibaba%20-%20Qwen%20Denken%20Chat.html.jpg' style='background:#111'
+            alt='Vorschau Qwen - Denken - Chat' loading='eager' decoding='async' width='420' height='280'>
+          <div class='pelikan-live-slot' aria-hidden='true'></div>
+        </div>
+      </article>
+    
+
+      <article class='pelikan-item panel card'
+        data-manufacturer='Anthropic'
+        data-modell='sonnet-5.6'
+        data-modell-label='Sonnet 5.6 - Mittel - Chat'
+        data-origin='cloud'
+        data-title='Sonnet 5.6 - Mittel - Chat'
+        data-mtime='1797974066.656236'
+        data-strength='25'
+        data-version='5.6'
+        data-release='1796083200.0'
+        data-model-group='cloud:sonnet 5.6'
+        data-thinking='0'
+        data-row-slot='1'>
+        <header class='pelikan-item-head'>
+          <div class='pelikan-item-titles'>
+            
+            <div class='pelikan-item-title-row'>
+              <h3 class='pelikan-item-title'>Sonnet 5.6</h3>
+            </div>
+            <div class='pelikan-item-meta-sub'>
+              <span class='pelikan-item-thinking'>Mittel</span>
+              <span class='pelikan-item-runtime is-empty'></span>
+            </div>
+            <div class='pelikan-item-meta-sub pelikan-item-origin-row'>
+              <span class='pelikan-item-origin'>Chat</span>
+              <span class='pelikan-item-release'>12/2026</span>
+            </div>
+          </div>
+          
+          <div class='pelikan-item-actions'>
+            <button type='button' class='button pelikan-fullscreen'
+              data-fs='last-stand/files/Last%20Stand%20-%20Anthropic%20-%20Sonnet%205.6%20Mittel%20Chat.html' data-fs-caption='Sonnet 5.6 - Chat · Mittel'
+              >Spielen</button>
+            
+          <div class='pelikan-item-votes' data-vote-key='Last Stand - Anthropic - Sonnet 5.6 Mittel Chat.html' data-like='1' data-dislike='0'>
+            <button type='button' class='pelikan-vote pelikan-vote-like' aria-label='Gefällt mir'>
+              <span class='pelikan-vote-icon' aria-hidden='true'>👍</span>
+              <span class='pelikan-vote-count'>1</span>
+            </button>
+            <button type='button' class='pelikan-vote pelikan-vote-dislike' aria-label='Gefällt mir nicht'>
+              <span class='pelikan-vote-icon' aria-hidden='true'>👎</span>
+              <span class='pelikan-vote-count'>0</span>
+            </button>
+          </div>
+          </div>
+        </header>
+        <div class='pelikan-preview-wrap pelikan-preview-play' data-fullscreen='last-stand/files/Last%20Stand%20-%20Anthropic%20-%20Sonnet%205.6%20Mittel%20Chat.html' data-fs-caption='Sonnet 5.6 - Chat · Mittel'
+          data-preview-src='last-stand/files/Last%20Stand%20-%20Anthropic%20-%20Sonnet%205.6%20Mittel%20Chat.html'
+          data-stage-only='0'
+          data-frame-only='0'
+          data-scene-root='0'
+          data-fixed-stage='0' style='background:#090b12' tabindex='0' role='button'
+          aria-label='Spiel öffnen'>
+          <img class='pelikan-thumb' src='last-stand/thumbs/Last%20Stand%20-%20Anthropic%20-%20Sonnet%205.6%20Mittel%20Chat.html.jpg' style='background:#090b12'
+            alt='Vorschau Sonnet 5.6 - Mittel - Chat' loading='eager' decoding='async' width='420' height='280'>
+          <div class='pelikan-live-slot' aria-hidden='true'></div>
+        </div>
+      </article>
+    </div>
+            </section>
+            
+      </div>
+      <div id='pelikan-fs' class='pelikan-fs is-hidden' role='dialog' aria-modal='true'
+        aria-label='Last Stand Spiel' data-play-mode='1'>
+        <div class='pelikan-fs-bar'>
+          <p class='pelikan-fs-bar-meta' id='pelikan-fs-meta' aria-live='polite'></p>
+          <button type='button' class='pelikan-fs-close' id='pelikan-fs-close'>Schließen</button>
+        </div>
+        <iframe class='pelikan-fs-frame' id='pelikan-fs-frame' title='Last Stand Spiel' tabindex='0'
+          sandbox='allow-scripts allow-same-origin'></iframe>
+      </div>
+    </main>
+  </div>
+  <script src="pelikan.js?v=16"></script>
+  <script src="site.js?v=12"></script>
+</body>
+</html>
