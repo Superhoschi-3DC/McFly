@@ -1,27 +1,85 @@
 {
-  "generated_at": "2026-12-24T09:06:04.648083+00:00",
+  "generated_at": "2026-12-25T19:57:47.445513+00:00",
   "prompt": "Baue ein kleines Handyspiel \"Last Stand\" gegen Zombies mit HTML, CSS und JavaScript.\n\nTechnik:\n- Ordner \"last-stand\" mit index.html, style.css und den JS-Dateien, sinnvoll aufgeteilt\n- Läuft per Doppelklick auf index.html (file://): kein Server, kein Build,\n  keine ES-Module, kein fetch\n- Keine externen Bibliotheken, Bilder oder Sounds. Grafik selbst mit Canvas\n  zeichnen, Sound optional per Web Audio\n- Hochformat, für Touch gebaut, auch mit der Maus spielbar\n\nSpiel:\n- Der Spieler steht unten hinter einer Barrikade, Zombies kommen von oben\n- Tippen/Halten zielt und schießt, Magazin mit Nachladen\n- Mindestens 3 Zombie-Typen, die sich in Aussehen und Verhalten unterscheiden\n- Wellen mit steigender Schwierigkeit\n- Nach jeder Welle 1 von 3 Upgrades wählen\n- Startbildschirm, Pause, Game Over mit Neustart, gespeicherter Highscore\n\nMach es so gut, wie du kannst: Spielgefühl, Animationen und Treffer-Feedback\nzählen. Stelle keine Rückfragen und liefere alle Dateien vollständig.\n\nAbgabe:\n- Packe am Ende den ganzen Ordner \"last-stand\" in \"last-stand.zip\" und stelle\n  die Datei zum Download bereit\n- Falls du keine Dateien erzeugen kannst: gib jede Datei einzeln mit ihrem Pfad\n  vollständig aus und behaupte nicht, es gäbe einen Download",
-  "card_count": 5,
+  "card_count": 6,
   "entries": [
     {
+      "filename": "Last Stand - Alibaba - Qwen4-35b-a3b-oQ4e-oMLX-MTP-thinking-xhigh-ctx1m.html",
+      "title": "Qwen 4.0 - Xhigh Thinking - Local",
+      "manufacturer": "Alibaba",
+      "modell": "qwen4-35b-a3b-oq4e-omlx-mtp-thinking-xhigh-ctx1m",
+      "origin": "local",
+      "release_month": "12/2026",
+      "wall_runtime_label": "10:29 min",
+      "param_line": "ctx 1 · Q4E · 35B",
+      "mtime": 1798221973.7664435,
+      "bytes": 488,
+      "release_ts": 1796256000.0
+    },
+    {
       "filename": "Last Stand - OpenAI - ChatGPT Nachdenken Chat.html",
-      "title": "ChatGPT - Nachdenken - Chat"
+      "title": "ChatGPT - Nachdenken - Chat",
+      "manufacturer": "OpenAI",
+      "modell": "chatgpt-nachdenken-chat",
+      "origin": "cloud",
+      "release_month": "12/2026",
+      "wall_runtime_label": "",
+      "param_line": "",
+      "mtime": 1797974066.6534665,
+      "bytes": 54642,
+      "release_ts": 1796083200.0
     },
     {
       "filename": "Last Stand - Google - Gemini Auto Chat.html",
-      "title": "Gemini - Auto - Chat"
+      "title": "Gemini - Auto - Chat",
+      "manufacturer": "Google",
+      "modell": "gemini-auto-chat",
+      "origin": "cloud",
+      "release_month": "12/2026",
+      "wall_runtime_label": "",
+      "param_line": "",
+      "mtime": 1797974066.6595557,
+      "bytes": 50114,
+      "release_ts": 1796083200.0
     },
     {
       "filename": "Last Stand - xAi - Grok Schnell Chat.html",
-      "title": "Grok - Schnell - Chat"
+      "title": "Grok - Schnell - Chat",
+      "manufacturer": "xAI",
+      "modell": "grok-schnell-chat",
+      "origin": "cloud",
+      "release_month": "12/2026",
+      "wall_runtime_label": "",
+      "param_line": "",
+      "mtime": 1797974066.6617835,
+      "bytes": 43708,
+      "release_ts": 1796083200.0
     },
     {
       "filename": "Last Stand - Alibaba - Qwen Denken Chat.html",
-      "title": "Qwen - Denken - Chat"
+      "title": "Qwen - Denken - Chat",
+      "manufacturer": "Alibaba",
+      "modell": "qwen-denken-chat",
+      "origin": "cloud",
+      "release_month": "12/2026",
+      "wall_runtime_label": "",
+      "param_line": "",
+      "mtime": 1797974066.6496513,
+      "bytes": 26321,
+      "release_ts": 1796083200.0
     },
     {
       "filename": "Last Stand - Anthropic - Sonnet 5.6 Mittel Chat.html",
-      "title": "Sonnet 5.6 - Mittel - Chat"
+      "title": "Sonnet 5.6 - Mittel - Chat",
+      "manufacturer": "Anthropic",
+      "modell": "sonnet-5.6",
+      "origin": "cloud",
+      "release_month": "12/2026",
+      "wall_runtime_label": "",
+      "param_line": "",
+      "mtime": 1797974066.6562364,
+      "bytes": 18844,
+      "release_ts": 1796083200.0
     }
   ]
 }
