@@ -1,0 +1,2723 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<!-- Last Stand zip import: last-stand.zip | bundled from last-stand/index.html | local fallback Qwen4-35B-A3B-oQ4e-mtp:high -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0b0e14">
+  <title>Last Stand</title>
+  <style>
+/* ============ Last Stand — Styles ============ */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0b0e14;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  color: #e8e6df;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+#game-root {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#game-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+}
+
+.hidden { display: none !important; }
+
+/* ---------- HUD ---------- */
+
+#hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)) 12px;
+}
+
+#hud-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-chip {
+  background: rgba(10, 14, 22, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+  white-space: nowrap;
+}
+
+#hud-wave { color: #ffb454; }
+#hud-score { color: #9fe870; margin-left: auto; }
+#hud-high { color: #8ab4f8; }
+
+.icon-btn {
+  pointer-events: auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(10, 14, 22, 0.72);
+  color: #e8e6df;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.icon-btn:active { transform: scale(0.94); background: rgba(255,255,255,0.12); }
+
+#hud-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#ammo-row { flex: 1; min-width: 0; }
+
+#ammo-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  max-width: 260px;
+}
+
+.ammo-round {
+  width: 7px;
+  height: 18px;
+  border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(#ffd97a, #c98a2e);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.6);
+  transition: opacity 0.12s, transform 0.12s;
+}
+.ammo-round.spent {
+  background: rgba(255,255,255,0.14);
+  box-shadow: none;
+  transform: scaleY(0.7);
+}
+
+#reload-bar-wrap {
+  position: relative;
+  width: 180px;
+  height: 20px;
+  margin-top: 6px;
+  border-radius: 10px;
+  background: rgba(10, 14, 22, 0.75);
+  border: 1px solid rgba(255,255,255,0.16);
+  overflow: hidden;
+}
+
+#reload-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #ffb454, #ffd97a);
+}
+
+#reload-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #0b0e14;
+  mix-blend-mode: hard-light;
+}
+
+#btn-reload {
+  pointer-events: auto;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 180, 84, 0.5);
+  background: rgba(255, 180, 84, 0.14);
+  color: #ffd97a;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+#btn-reload:active { transform: scale(0.95); background: rgba(255, 180, 84, 0.3); }
+#btn-reload.urgent {
+  animation: pulse 0.6s infinite alternate;
+  border-color: #ff6b57;
+  color: #ff9c8f;
+  background: rgba(255, 107, 87, 0.18);
+}
+
+@keyframes pulse {
+  from { box-shadow: 0 0 0 0 rgba(255, 107, 87, 0.5); }
+  to   { box-shadow: 0 0 0 8px rgba(255, 107, 87, 0); }
+}
+
+/* ---------- Screens / Panels ---------- */
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 8, 13, 0.82);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 10;
+  padding: 16px;
+  animation: fadeIn 0.25s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.panel {
+  width: 100%;
+  max-width: 420px;
+  background: linear-gradient(160deg, #151a26, #0e1119);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 20px;
+  padding: 28px 22px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  animation: popIn 0.3s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+@keyframes popIn {
+  from { transform: scale(0.9) translateY(14px); opacity: 0; }
+  to   { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.title {
+  font-size: 44px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: #e8e6df;
+  text-shadow: 0 3px 0 rgba(0,0,0,0.5);
+}
+.title span {
+  display: block;
+  color: #ff6b57;
+  font-size: 52px;
+  letter-spacing: 0.14em;
+}
+.title.small { font-size: 28px; }
+.title.red { color: #ff6b57; }
+
+.subtitle {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #a8b0be;
+  line-height: 1.5;
+}
+
+.howto {
+  margin: 18px auto 4px;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: left;
+  font-size: 13px;
+  color: #c6ccd8;
+  background: rgba(255,255,255,0.05);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.best-line {
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #8ab4f8;
+  letter-spacing: 0.05em;
+}
+.best-line.new-record { color: #ffd97a; animation: pulse 0.7s infinite alternate; }
+
+.big-btn {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: 14px;
+  border: none;
+  background: linear-gradient(160deg, #ff7a5c, #e04a35);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  box-shadow: 0 6px 0 #8f2c1e, 0 10px 24px rgba(224, 74, 53, 0.35);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.big-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #8f2c1e, 0 4px 12px rgba(224, 74, 53, 0.3);
+}
+.big-btn.ghost {
+  background: rgba(255,255,255,0.08);
+  box-shadow: none;
+  border: 1px solid rgba(255,255,255,0.16);
+  color: #c6ccd8;
+}
+.big-btn.ghost:active { transform: scale(0.97); }
+
+.hint {
+  margin-top: 14px;
+  font-size: 11px;
+  color: #6b7382;
+}
+
+/* ---------- Stats (Game Over) ---------- */
+
+.stats {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.stat {
+  flex: 1;
+  background: rgba(255,255,255,0.05);
+  border-radius: 12px;
+  padding: 12px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.stat span { font-size: 20px; font-weight: 900; color: #ffd97a; }
+.stat label { font-size: 11px; color: #8b93a3; letter-spacing: 0.06em; }
+
+/* ---------- Upgrade Cards ---------- */
+
+#upgrade-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.upgrade-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.05);
+  color: #e8e6df;
+  cursor: pointer;
+  transition: transform 0.1s, background 0.1s, border-color 0.1s;
+  animation: cardIn 0.35s cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+}
+.upgrade-card:nth-child(2) { animation-delay: 0.07s; }
+.upgrade-card:nth-child(3) { animation-delay: 0.14s; }
+
+@keyframes cardIn {
+  from { transform: translateX(-24px); opacity: 0; }
+  to   { transform: translateX(0); opacity: 1; }
+}
+
+.upgrade-card:active {
+  transform: scale(0.97);
+  background: rgba(255, 180, 84, 0.16);
+  border-color: rgba(255, 180, 84, 0.6);
+}
+
+.upgrade-icon {
+  font-size: 26px;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.07);
+  border-radius: 12px;
+}
+
+.upgrade-text { min-width: 0; }
+.upgrade-name { font-size: 15px; font-weight: 800; color: #ffd97a; }
+.upgrade-desc { font-size: 12px; color: #a8b0be; margin-top: 2px; line-height: 1.35; }
+
+/* ---------- Wave announce ---------- */
+
+#wave-announce {
+  position: absolute;
+  top: 34%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  pointer-events: none;
+  z-index: 8;
+}
+
+#wave-announce-text {
+  display: inline-block;
+  font-size: 40px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #ff6b57;
+  text-shadow: 0 0 24px rgba(255, 107, 87, 0.5), 0 4px 0 rgba(0,0,0,0.6);
+  animation: announce 2.2s ease-out forwards;
+}
+
+@keyframes announce {
+  0%   { transform: scale(0.4); opacity: 0; }
+  18%  { transform: scale(1.12); opacity: 1; }
+  28%  { transform: scale(1); opacity: 1; }
+  78%  { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.3); opacity: 0; }
+}
+
+/* kleine Höhen: Panels komprimieren */
+@media (max-height: 640px) {
+  .panel { padding: 18px 16px; }
+  .title { font-size: 34px; }
+  .title span { font-size: 40px; }
+  .howto { margin-top: 12px; padding: 9px 12px; }
+  .big-btn { padding: 12px; margin-top: 10px; }
+}
+
+</style>
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div id="hud-top">
+        <div class="hud-chip" id="hud-wave">WELLE 1</div>
+        <div class="hud-chip" id="hud-score">0</div>
+        <div class="hud-chip" id="hud-high">BEST 0</div>
+        <button id="btn-pause" class="icon-btn" aria-label="Pause">II</button>
+      </div>
+      <div id="hud-bottom">
+        <div id="ammo-row">
+          <div id="ammo-icons"></div>
+          <div id="reload-bar-wrap" class="hidden"><div id="reload-bar"></div><span id="reload-label">LÄDT…</span></div>
+        </div>
+        <button id="btn-reload">NEU LADEN</button>
+      </div>
+    </div>
+
+    <!-- Startscreen -->
+    <div id="screen-start" class="screen">
+      <div class="panel">
+        <h1 class="title">LAST<span>STAND</span></h1>
+        <p class="subtitle">Du bist die letzte Linie.<br>Halte die Barrikade, solange du kannst.</p>
+        <div class="howto">
+          <div>🎯 Tippen/Halten zielt &amp; schießt</div>
+          <div>🔄 Reload-Button oder automatisch leer</div>
+          <div>🧟 3 Wellentypen – nach jeder Welle ein Upgrade</div>
+        </div>
+        <div class="best-line" id="start-high">Highscore: 0</div>
+        <button id="btn-start" class="big-btn">SPIEL STARTEN</button>
+        <div class="hint">Funktioniert mit Touch und Maus · Läuft offline</div>
+      </div>
+    </div>
+
+    <!-- Pause -->
+    <div id="screen-pause" class="screen hidden">
+      <div class="panel">
+        <h2 class="title small">PAUSE</h2>
+        <button id="btn-resume" class="big-btn">WEITER</button>
+        <button id="btn-quit" class="big-btn ghost">AUFGEBEN</button>
+      </div>
+    </div>
+
+    <!-- Upgrade-Auswahl -->
+    <div id="screen-upgrade" class="screen hidden">
+      <div class="panel">
+        <h2 class="title small" id="upgrade-title">WELLE 1 GESCHAFFT</h2>
+        <p class="subtitle">Wähle ein Upgrade:</p>
+        <div id="upgrade-cards"></div>
+      </div>
+    </div>
+
+    <!-- Game Over -->
+    <div id="screen-gameover" class="screen hidden">
+      <div class="panel">
+        <h2 class="title small red">GAME OVER</h2>
+        <div class="stats">
+          <div class="stat"><span id="go-wave">Welle 1</span><label>Erreicht</label></div>
+          <div class="stat"><span id="go-score">0</span><label>Punkte</label></div>
+          <div class="stat"><span id="go-kills">0</span><label>Zombies</label></div>
+        </div>
+        <div class="best-line" id="go-high">Highscore: 0</div>
+        <div class="best-line new-record hidden" id="go-newrecord">🏆 Neuer Rekord!</div>
+        <button id="btn-restart" class="big-btn">NOCHMAL</button>
+        <button id="btn-menu" class="big-btn ghost">Hauptmenü</button>
+      </div>
+    </div>
+
+    <!-- Wave-Announce -->
+    <div id="wave-announce" class="hidden"><span id="wave-announce-text"></span></div>
+  </div>
+
+  <!-- Reihenfolge wichtig: keine ES-Module, klassische Skripte -->
+  <script>
+/* ============ config.js — zentrale Parameter ============ */
+/* Keine ES-Module: alles hängt am globalen Fenster-Objekt. */
+
+var CONFIG = {
+  /* Design-Höhe, von der aus Größen/Geschwindigkeiten skaliert werden */
+  DESIGN_HEIGHT: 800,
+
+  /* Layout (anteilig an Bildschirmhöhe) */
+  BARRICADE_Y: 0.80,   /* Linie der Barrikade */
+  PLAYER_Y: 0.885,     /* Spieler-Mundle/Body */
+  SPAWN_Y: -0.06,      /* Spawn oberhalb des Bildschirms */
+
+  /* Spieler/Waffe */
+  PLAYER: {
+    baseDamage: 12,
+    baseFireInterval: 0.16,   /* Sekunden zwischen Schüssen */
+    baseMagSize: 12,
+    baseReloadTime: 1.5,      /* Sekunden */
+    baseBulletSpeed: 950,     /* px/s (skaliert mit U) */
+    baseSpread: 0.035,        /* Streuung in Radien */
+    maxHp: 100,
+    autoReloadDelay: 0.25     /* kurze Pause bevor Auto-Reload startet */
+  },
+
+  /* Barrikade */
+  BARRICADE: {
+    baseMaxHp: 250,
+    heightPx: 46             /* Design-Pixel, wird skaliert */
+  },
+
+  /* Zombies — Geschwindigkeit in Design-Pixeln/Sekunde (werden mit U skaliert) */
+  ZOMBIE_TYPES: {
+    walker: {
+      name: 'Läufer',
+      hp: 34, speed: 62, damage: 8, attackInterval: 1.0,
+      radius: 17, score: 10, color: '#6fa05a',
+      wobble: 14, wobbleSpeed: 2.2
+    },
+    runner: {
+      name: 'Sprinter',
+      hp: 20, speed: 128, damage: 6, attackInterval: 0.7,
+      radius: 14, score: 15, color: '#c2703e',
+      wobble: 6, wobbleSpeed: 5.0
+    },
+    brute: {
+      name: 'Koloss',
+      hp: 150, speed: 30, damage: 22, attackInterval: 1.6,
+      radius: 27, score: 40, color: '#5a6472',
+      wobble: 8, wobbleSpeed: 1.4
+    },
+    spitter: {
+      name: 'Spucker',
+      hp: 28, speed: 48, damage: 10, attackInterval: 2.2,
+      radius: 16, score: 25, color: '#8a5fa8',
+      wobble: 10, wobbleSpeed: 1.8,
+      ranged: true, spitSpeed: 320, spitRange: 0.42  /* Anteil der Höhe */
+    }
+  },
+
+  /* Wellen */
+  WAVES: {
+    firstDelay: 1.2,          /* Pause bis Welle 1 startet */
+    betweenDelay: 1.0,        /* Pause nach Wellenende */
+    spawnIntervalBase: 1.15,  /* Sekunden zwischen Spawns (Welle 1) */
+    spawnIntervalMin: 0.32,
+    hpGrowthPerWave: 0.10,    /* +10% HP pro Welle */
+    speedGrowthPerWave: 0.02, /* +2% Speed pro Welle */
+    unlocks: { runner: 3, brute: 5, spitter: 7 }
+  },
+
+  /* Punkte */
+  SCORE: {
+    waveClearBonus: 50,       /* Bonus pro Welle (wird multipliziert) */
+    headshotChanceBonus: 0
+  },
+
+  /* Storage-Key für Highscore */
+  STORAGE_KEY: 'lasts…core',
+
+  /* Aim-Assist: Radius in Design-Pixeln, in dem das Ziel leicht magnetisch nachholds */
+  AIM_ASSIST_RADIUS: 46,
+  AIM_ASSIST_STRENGTH: 0.55
+};
+
+</script>
+  <script>
+/* ============ utils.js — Mathe- und Hilfsfunktionen ============ */
+
+var Utils = {
+  clamp: function (v, min, max) {
+    return v < min ? min : (v > max ? max : v);
+  },
+
+  lerp: function (a, b, t) {
+    return a + (b - a) * t;
+  },
+
+  rand: function (min, max) {
+    return min + Math.random() * (max - min);
+  },
+
+  randInt: function (min, max) {
+    return Math.floor(min + Math.random() * (max - min + 1));
+  },
+
+  pick: function (arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  },
+
+  dist: function (x1, y1, x2, y2) {
+    var dx = x2 - x1, dy = y2 - y1;
+    return Math.sqrt(dx * dx + dy * dy);
+  },
+
+  dist2: function (x1, y1, x2, y2) {
+    var dx = x2 - x1, dy = y2 - y1;
+    return dx * dx + dy * dy;
+  },
+
+  angleTo: function (x1, y1, x2, y2) {
+    return Math.atan2(y2 - y1, x2 - x1);
+  },
+
+  /* Kreis-Kollision */
+  circleHit: function (x1, y1, r1, x2, y2, r2) {
+    var rr = r1 + r2;
+    return Utils.dist2(x1, y1, x2, y2) <= rr * rr;
+  },
+
+  /* Array mischen (Fisher-Yates) */
+  shuffle: function (arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  },
+
+  /* Zahl als Text mit Tausenderpunkt (deutsches Format) */
+  fmt: function (n) {
+    return Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  },
+
+  /*Ease-Functions*/
+  easeOutCubic: function (t) { return 1 - Math.pow(1 - t, 3); },
+  easeOutBack: function (t) {
+    var c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  },
+  easeInQuad: function (t) { return t * t; }
+};
+
+/* Kleiner Farbhelfer: mischt zwei Hex-Farben */
+Utils.mixColor = function (hexA, hexB, t) {
+  var ah = parseInt(hexA.slice(1), 16), bh = parseInt(hexB.slice(1), 16);
+  var ar = (ah >> 16) & 255, ag = (ah >> 8) & 255, ab = ah & 255;
+  var br = (bh >> 16) & 255, bg = (bh >> 8) & 255, bb = bh & 255;
+  var r = Math.round(ar + (br - ar) * t);
+  var g = Math.round(ag + (bg - ag) * t);
+  var b = Math.round(ab + (bb - ab) * t);
+  /* als Hex zurückgeben, damit shade() damit umgehen kann */
+  return '#' + (((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1));
+};
+
+/* Dunkler/Heller einer Hex-Farbe */
+Utils.shade = function (hex, amt) {
+  var h = parseInt(hex.slice(1), 16);
+  if (isNaN(h)) return hex; /* defensiv: ungültige Farbe zurückgeben */
+  var r = Utils.clamp(((h >> 16) & 255) + amt, 0, 255);
+  var g = Utils.clamp(((h >> 8) & 255) + amt, 0, 255);
+  var b = Utils.clamp((h & 255) + amt, 0, 255);
+  return 'rgb(' + r + ',' + g + ',' + b + ')';
+};
+
+</script>
+  <script>
+/* ============ audio.js — prozedurale Sounds via Web Audio ============ */
+/* Keine externen Dateien: alle Töne werden synthetisiert. */
+
+var AudioSys = {
+  ctx: null,
+  master: null,
+  muted: false,
+  noiseBuffer: null,
+  ready: false,
+
+  /* Muss bei erster Nutzer-Geste aufgerufen werden (Autoplay-Policy) */
+  init: function () {
+    if (this.ready) { this.resume(); return; }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0.5;
+      this.master.connect(this.ctx.destination);
+      /* Rausch-Buffer für Schüsse/Treffer */
+      var len = this.ctx.sampleRate * 1.2;
+      this.noiseBuffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      var data = this.noiseBuffer.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      this.ready = true;
+    } catch (e) {
+      this.ready = false;
+    }
+  },
+
+  resume: function () {
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(function () {});
+    }
+  },
+
+  setMuted: function (m) {
+    this.muted = m;
+    if (this.master) this.master.gain.value = m ? 0 : 0.5;
+  },
+
+  now: function () { return this.ctx ? this.ctx.currentTime : 0; },
+
+  /* ---- Bausteine ---- */
+
+  _osc: function (type, freqA, freqB, dur, vol, delay, exp) {
+    if (!this.ready || this.muted) return;
+    var t = this.now() + (delay || 0);
+    var o = this.ctx.createOscillator();
+    var g = this.ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freqA, t);
+    if (exp) {
+      o.frequency.exponentialRampToValueAtTime(Math.max(1, freqB), t + dur);
+    } else {
+      o.frequency.linearRampToValueAtTime(freqB, t + dur);
+    }
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(this.master);
+    o.start(t); o.stop(t + dur + 0.02);
+  },
+
+  _noise: function (dur, vol, filterType, filterFreq, delay) {
+    if (!this.ready || this.muted) return;
+    var t = this.now() + (delay || 0);
+    var src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    src.loop = true;
+    var f = this.ctx.createBiquadFilter();
+    f.type = filterType || 'lowpass';
+    f.frequency.value = filterFreq || 1000;
+    var g = this.ctx.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(this.master);
+    src.start(t); src.stop(t + dur + 0.02);
+  },
+
+  /* ---- Specific Sounds ---- */
+
+  shoot: function () {
+    this._noise(0.09, 0.5, 'lowpass', 2400);
+    this._osc('square', 420, 90, 0.09, 0.28);
+    this._osc('sine', 160, 45, 0.12, 0.4);
+  },
+
+  dryFire: function () {
+    this._noise(0.03, 0.2, 'highpass', 3000);
+    this._osc('square', 900, 700, 0.03, 0.08);
+  },
+
+  reloadStart: function () {
+    this._osc('square', 300, 220, 0.05, 0.12);
+    this._noise(0.04, 0.14, 'bandpass', 1800, 0.02);
+  },
+
+  reloadDone: function () {
+    this._osc('square', 500, 750, 0.05, 0.14);
+    this._noise(0.05, 0.18, 'bandpass', 2400, 0.04);
+    this._osc('square', 900, 1200, 0.04, 0.1, 0.08);
+  },
+
+  hit: function () {
+    this._noise(0.07, 0.3, 'lowpass', 900);
+    this._osc('sine', 220, 70, 0.08, 0.2);
+  },
+
+  kill: function () {
+    this._noise(0.16, 0.4, 'lowpass', 700);
+    this._osc('sawtooth', 160, 40, 0.22, 0.25);
+    this._osc('sine', 90, 30, 0.25, 0.3);
+  },
+
+  groan: function () {
+    var f = Utils.rand(70, 120);
+    this._osc('sawtooth', f, f * 0.7, Utils.rand(0.4, 0.8), 0.06);
+    this._osc('sine', f * 1.5, f * 1.1, 0.5, 0.03);
+  },
+
+  barricadeHit: function () {
+    this._noise(0.1, 0.34, 'lowpass', 500);
+    this._osc('sine', 110, 50, 0.12, 0.3);
+  },
+
+  playerHurt: function () {
+    this._osc('sawtooth', 300, 110, 0.3, 0.3);
+    this._noise(0.2, 0.24, 'lowpass', 800);
+  },
+
+  spit: function () {
+    this._osc('sine', 700, 200, 0.14, 0.12);
+    this._noise(0.08, 0.1, 'bandpass', 1200);
+  },
+
+  waveClear: function () {
+    var notes = [392, 494, 587, 784];
+    for (var i = 0; i < notes.length; i++) {
+      this._osc('triangle', notes[i], notes[i], 0.16, 0.16, i * 0.09);
+    }
+  },
+
+  upgrade: function () {
+    this._osc('triangle', 523, 784, 0.18, 0.18);
+    this._osc('triangle', 1046, 1568, 0.22, 0.1, 0.06);
+  },
+
+  gameOver: function () {
+    var notes = [330, 262, 208, 156];
+    for (var i = 0; i < notes.length; i++) {
+      this._osc('sawtooth', notes[i], notes[i] * 0.97, 0.3, 0.14, i * 0.22);
+    }
+    this._noise(0.8, 0.2, 'lowpass', 400, 0.5);
+  },
+
+  click: function () {
+    this._osc('square', 660, 880, 0.04, 0.1);
+  }
+};
+
+</script>
+  <script>
+/* ============ particles.js — Partikel, Blut, Funken, Fließtext ============ */
+
+var Particles = {
+  list: [],
+  texts: [],
+  MAX: 420,
+
+  reset: function () {
+    this.list.length = 0;
+    this.texts.length = 0;
+  },
+
+  _push: function (p) {
+    if (this.list.length >= this.MAX) this.list.shift();
+    this.list.push(p);
+  },
+
+  /* --- Emittter --- */
+
+  blood: function (x, y, angle, amount, color) {
+    color = color || '#8f1d1d';
+    for (var i = 0; i < amount; i++) {
+      var a = angle + Utils.rand(-0.9, 0.9);
+      var sp = Utils.rand(40, 240);
+      this._push({
+        x: x, y: y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - Utils.rand(20, 90),
+        g: 520, life: Utils.rand(0.4, 0.9), t: 0,
+        size: Utils.rand(2, 5.5), color: color, type: 'blood',
+        drag: 0.9
+      });
+    }
+  },
+
+  gibs: function (x, y, color, amount) {
+    for (var i = 0; i < amount; i++) {
+      var a = Utils.rand(0, Math.PI * 2);
+      var sp = Utils.rand(60, 300);
+      this._push({
+        x: x, y: y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - Utils.rand(60, 160),
+        g: 620, life: Utils.rand(0.6, 1.2), t: 0,
+        size: Utils.rand(3.5, 8), color: color, type: 'gib',
+        rot: Utils.rand(0, Math.PI * 2), vrot: Utils.rand(-8, 8),
+        drag: 0.92
+      });
+    }
+  },
+
+  spark: function (x, y, angle, amount) {
+    for (var i = 0; i < amount; i++) {
+      var a = angle + Utils.rand(-0.6, 0.6);
+      var sp = Utils.rand(120, 420);
+      this._push({
+        x: x, y: y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        g: 200, life: Utils.rand(0.12, 0.3), t: 0,
+        size: Utils.rand(1.5, 3), color: '#ffd97a', type: 'spark', drag: 0.86
+      });
+    }
+  },
+
+  muzzle: function (x, y, angle) {
+    this._push({
+      x: x, y: y, vx: Math.cos(angle) * 60, vy: Math.sin(angle) * 60,
+      g: 0, life: 0.07, t: 0, size: 14, color: '#fff3c4', type: 'flash', drag: 0.8
+    });
+    this.spark(x, y, angle, 5);
+    /* Rauch */
+    for (var i = 0; i < 3; i++) {
+      this._push({
+        x: x, y: y,
+        vx: Math.cos(angle) * Utils.rand(20, 60) + Utils.rand(-15, 15),
+        vy: Math.sin(angle) * Utils.rand(20, 60) - 20,
+        g: -30, life: Utils.rand(0.4, 0.8), t: 0,
+        size: Utils.rand(4, 9), color: '#9aa0ab', type: 'smoke', drag: 0.94
+      });
+    }
+  },
+
+  shell: function (x, y, angle) {
+    var a = angle + Math.PI / 2 + Utils.rand(-0.3, 0.3);
+    this._push({
+      x: x, y: y,
+      vx: Math.cos(a) * Utils.rand(80, 160), vy: Math.sin(a) * Utils.rand(80, 160) - 60,
+      g: 700, life: Utils.rand(0.5, 0.9), t: 0,
+      size: 3, color: '#d9a441', type: 'shell',
+      rot: Utils.rand(0, Math.PI), vrot: Utils.rand(-14, 14), drag: 0.98
+    });
+  },
+
+  dust: function (x, y, amount, color) {
+    for (var i = 0; i < amount; i++) {
+      var a = Utils.rand(0, Math.PI * 2);
+      this._push({
+        x: x, y: y,
+        vx: Math.cos(a) * Utils.rand(20, 90), vy: Math.sin(a) * Utils.rand(20, 90) - 30,
+        g: 100, life: Utils.rand(0.3, 0.7), t: 0,
+        size: Utils.rand(3, 7), color: color || '#6b6152', type: 'smoke', drag: 0.92
+      });
+    }
+  },
+
+  /* Fließtext (Schaden, Punkte) */
+  text: function (x, y, str, color, opts) {
+    opts = opts || {};
+    this.texts.push({
+      x: x, y: y, str: str, color: color || '#fff',
+      life: opts.life || 0.8, t: 0,
+      vy: opts.vy || -46, size: opts.size || 16,
+      bold: opts.bold !== false, scale: opts.scale || 1
+    });
+  },
+
+  /* --- Update & Draw --- */
+
+  update: function (dt) {
+    var i, p;
+    for (i = this.list.length - 1; i >= 0; i--) {
+      p = this.list[i];
+      p.t += dt;
+      if (p.t >= p.life) { this.list.splice(i, 1); continue; }
+      p.vy += (p.g || 0) * dt;
+      if (p.drag) { p.vx *= Math.pow(p.drag, dt * 60); p.vy *= Math.pow(p.drag, dt * 60); }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.vrot) p.rot += p.vrot * dt;
+    }
+    for (i = this.texts.length - 1; i >= 0; i--) {
+      var tx = this.texts[i];
+      tx.t += dt;
+      if (tx.t >= tx.life) { this.texts.splice(i, 1); continue; }
+      tx.y += tx.vy * dt;
+      tx.vy *= 0.94;
+    }
+  },
+
+  draw: function (ctx) {
+    var i, p, a;
+    for (i = 0; i < this.list.length; i++) {
+      p = this.list[i];
+      a = 1 - (p.t / p.life);
+      ctx.globalAlpha = a;
+      if (p.type === 'spark' || p.type === 'flash') {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * (p.type === 'flash' ? a : 1), 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.type === 'shell') {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size, -p.size / 2, p.size * 2, p.size);
+        ctx.restore();
+      } else if (p.type === 'smoke') {
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = a * 0.4;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * (1 + p.t), 0, Math.PI * 2);
+        ctx.fill();
+      } else { /* blood / gib */
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    /* Texte */
+    for (i = 0; i < this.texts.length; i++) {
+      var tx = this.texts[i];
+      a = 1 - (tx.t / tx.life);
+      var pop = tx.t < 0.12 ? Utils.easeOutBack(tx.t / 0.12) : 1;
+      ctx.globalAlpha = a;
+      ctx.font = (tx.bold ? '900 ' : '700 ') + Math.round(tx.size * tx.scale * pop) + 'px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(0,0,0,0.65)';
+      ctx.strokeText(tx.str, tx.x, tx.y);
+      ctx.fillStyle = tx.color;
+      ctx.fillText(tx.str, tx.x, tx.y);
+    }
+    ctx.globalAlpha = 1;
+  }
+};
+
+</script>
+  <script>
+/* ============ bullet.js — Projektile ============ */
+
+function Bullet(x, y, angle, speed, damage, opts) {
+  opts = opts || {};
+  this.x = x;
+  this.y = y;
+  this.px = x; /* vorherige Position für Tracer */
+  this.py = y;
+  this.vx = Math.cos(angle) * speed;
+  this.vy = Math.sin(angle) * speed;
+  this.damage = damage;
+  this.radius = opts.radius || 4;
+  this.life = opts.life || 1.6;
+  this.t = 0;
+  this.pierce = opts.pierce || 0;   /* wie viele weitere Zombies */
+  this.hitSet = {};                 /* bereits getroffene ids */
+  this.active = true;
+  this.crit = !!opts.crit;
+  this.color = opts.crit ? '#ffd24a' : '#ffe9a8';
+  this.trailLen = opts.trailLen || 26;
+}
+
+Bullet.prototype.update = function (dt) {
+  this.px = this.x;
+  this.py = this.y;
+  this.x += this.vx * dt;
+  this.y += this.vy * dt;
+  this.t += dt;
+  if (this.t >= this.life) this.active = false;
+};
+
+Bullet.prototype.draw = function (ctx, U) {
+  if (!this.active) return;
+  /* Tracer-Linie */
+  var len = this.trailLen * U;
+  var ang = Math.atan2(this.vy, this.vx);
+  var tx = this.x - Math.cos(ang) * len;
+  var ty = this.y - Math.sin(ang) * len;
+
+  ctx.save();
+  ctx.lineCap = 'round';
+  /* Glow */
+  ctx.strokeStyle = this.crit ? 'rgba(255,190,60,0.35)' : 'rgba(255,220,140,0.28)';
+  ctx.lineWidth = 6 * U;
+  ctx.beginPath();
+  ctx.moveTo(tx, ty);
+  ctx.lineTo(this.x, this.y);
+  ctx.stroke();
+  /* Kern */
+  ctx.strokeStyle = this.color;
+  ctx.lineWidth = 2.4 * U;
+  ctx.beginPath();
+  ctx.moveTo(tx, ty);
+  ctx.lineTo(this.x, this.y);
+  ctx.stroke();
+  /* Spitze */
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(this.x, this.y, 2.2 * U, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+};
+
+Bullet.prototype.onHit = function () {
+  if (this.pierce > 0) {
+    this.pierce--;
+    return false; /* durchbohren, bleibt aktiv */
+  }
+  this.active = false;
+  return true;
+};
+
+</script>
+  <script>
+/* ============ zombie.js — Zombie-Typen, KI, Zeichnen ============ */
+
+var ZombieIdCounter = 0;
+
+function Zombie(typeKey, x, y, wave, hpMult, speedMult) {
+  var def = CONFIG.ZOMBIE_TYPES[typeKey];
+  this.id = ++ZombieIdCounter;
+  this.typeKey = typeKey;
+  this.def = def;
+  this.ranged = !!def.ranged;
+
+  this.baseX = x;
+  this.x = x;
+  this.y = y;
+  this.radius = def.radius;
+
+  this.maxHp = Math.round(def.hp * (hpMult || 1));
+  this.hp = this.maxHp;
+  this.speed = def.speed * (speedMult || 1);
+  this.damage = def.damage;
+  this.attackInterval = def.attackInterval;
+
+  this.state = 'walk';          /* walk | attack | dying | dead */
+  this.phase = Utils.rand(0, Math.PI * 2);
+  this.wobble = def.wobble;
+  this.wobbleSpeed = def.wobbleSpeed;
+
+  this.hitFlash = 0;            /* Sekunden weißes Aufblitzen */
+  this.slowTimer = 0;
+  this.slowFactor = 1;
+  this.knockX = 0;
+  this.knockY = 0;
+
+  this.attackTimer = Utils.rand(0.2, this.attackInterval);
+  this.lunge = 0;               /* Ausfallschritt beim Angriff (0..1) */
+
+  this.deathT = 0;
+  this.deathDur = 0.5;
+  this.deathDir = Math.random() < 0.5 ? -1 : 1;
+
+  this.active = true;
+  this.groanTimer = Utils.rand(2, 8);
+}
+
+Zombie.prototype.currentSpeed = function () {
+  var s = this.speed;
+  if (this.slowTimer > 0) s *= this.slowFactor;
+  return s;
+};
+
+Zombie.prototype.update = function (dt, game) {
+  if (this.state === 'dead') return;
+
+  if (this.state === 'dying') {
+    this.deathT += dt;
+    if (this.deathT >= this.deathDur) this.state = 'dead';
+    return;
+  }
+
+  if (this.hitFlash > 0) this.hitFlash -= dt;
+  if (this.slowTimer > 0) this.slowTimer -= dt;
+  if (this.lunge > 0) this.lunge = Math.max(0, this.lunge - dt * 3);
+
+  /* Knockback: horizontale Komponente wirkt auf baseX, damit sie beim Wackeln erhalten bleibt */
+  this.baseX = Utils.clamp(this.baseX + this.knockX * dt, this.radius, game.W - this.radius);
+  this.x += this.knockX * dt;
+  this.y += this.knockY * dt;
+  this.knockX *= Math.pow(0.85, dt * 60);
+  this.knockY *= Math.pow(0.85, dt * 60);
+
+  /* Gemurmel */
+  this.groanTimer -= dt;
+  if (this.groanTimer <= 0) {
+    this.groanTimer = Utils.rand(4, 12);
+    if (Math.random() < 0.5) AudioSys.groan();
+  }
+
+  /* Ziellinie bestimmen */
+  var stopY;
+  if (this.ranged) {
+    stopY = game.H * this.def.spitRange;
+  } else {
+    var frontY = game.barricadeHp > 0 ? game.barricadeY : game.playerY;
+    stopY = frontY - this.radius * game.U - 4 * game.U;
+  }
+
+  var spd = this.currentSpeed();
+
+  if (this.y < stopY - 1) {
+    /* Laufen */
+    this.state = 'walk';
+    this.y += spd * dt;
+    this.phase += this.wobbleSpeed * dt;
+    this.x = this.baseX + Math.sin(this.phase) * this.wobble * game.U;
+    this.x = Utils.clamp(this.x, this.radius, game.W - this.radius);
+  } else {
+    /* Angriff */
+    this.state = 'attack';
+    this.phase += this.wobbleSpeed * 0.4 * dt;
+    this.attackTimer -= dt;
+    if (this.attackTimer <= 0) {
+      this.attackTimer = this.attackInterval;
+      this.lunge = 1;
+      this.doAttack(game);
+    }
+  }
+};
+
+Zombie.prototype.doAttack = function (game) {
+  if (this.ranged) {
+    /* Spucker: Spuckgeschoß Richtung Front */
+    var targetY = game.barricadeHp > 0 ? game.barricadeY : game.playerY;
+    game.spawnEnemySpit(this.x, this.y + this.radius * game.U, this.x, targetY, this.damage);
+    AudioSys.spit();
+    return;
+  }
+  if (game.barricadeHp > 0) {
+    game.damageBarricade(this.damage, this.x, game.barricadeY);
+    AudioSys.barricadeHit();
+    Particles.dust(this.x, game.barricadeY, 6, '#7a6a4f');
+  } else {
+    game.damagePlayer(this.damage, this.x, this.y);
+    AudioSys.playerHurt();
+  }
+};
+
+Zombie.prototype.takeDamage = function (amount, angle, game, opts) {
+  if (this.state === 'dying' || this.state === 'dead') return false;
+  opts = opts || {};
+  this.hp -= amount;
+  this.hitFlash = 0.09;
+
+  /* Knockback (Koloss widersteht) */
+  var kb = this.typeKey === 'brute' ? 26 : 90;
+  this.knockX += Math.cos(angle) * kb;
+  this.knockY += Math.sin(angle) * kb * 0.5;
+
+  /* Slow-Effekt */
+  if (opts.slow) {
+    this.slowTimer = opts.slowTime || 1.2;
+    this.slowFactor = opts.slow;
+  }
+
+  /* Blut */
+  Particles.blood(this.x, this.y, angle, opts.crit ? 14 : 8, this.def.color);
+
+  if (this.hp <= 0) {
+    this.die(game, angle);
+    return true;
+  }
+  return false;
+};
+
+Zombie.prototype.die = function (game, angle) {
+  this.state = 'dying';
+  this.deathT = 0;
+  Particles.gibs(this.x, this.y, this.def.color, this.typeKey === 'brute' ? 16 : 9);
+  Particles.blood(this.x, this.y, angle, 18, '#7a1616');
+  game.onZombieKilled(this);
+};
+
+/* ---------- Zeichnen ---------- */
+
+Zombie.prototype.draw = function (ctx, U) {
+  var r = this.radius * U;
+  var def = this.def;
+
+  /* Schatten */
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,0.32)';
+  ctx.beginPath();
+  ctx.ellipse(this.x, this.y + r * 0.85, r * 0.95, r * 0.34, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(this.x, this.y);
+
+  if (this.state === 'dying') {
+    var p = Utils.clamp(this.deathT / this.deathDur, 0, 1);
+    ctx.globalAlpha = 1 - p;
+    ctx.rotate(p * 1.35 * this.deathDir);
+    ctx.translate(0, p * r * 0.4);
+  }
+
+  /* leichtes Wanken beim Laufen */
+  var lean = Math.sin(this.phase) * 0.06 + this.lunge * 0.12;
+  ctx.rotate(lean);
+
+  var flash = this.hitFlash > 0;
+  var bodyColor = flash ? '#ffffff' : def.color;
+  var darkColor = flash ? '#dddddd' : Utils.shade(def.color, -46);
+  var lightColor = flash ? '#ffffff' : Utils.shade(def.color, 30);
+
+  var legSwing = Math.sin(this.phase * 2) * r * 0.28;
+  var armSwing = Math.sin(this.phase * 2 + Math.PI) * r * 0.2;
+
+  /* Beine */
+  ctx.fillStyle = darkColor;
+  this._limb(ctx, -r * 0.34, r * 0.5, r * 0.26, r * 0.62 + legSwing * 0.3, bodyColor);
+  this._limb(ctx, r * 0.34, r * 0.5, r * 0.26, r * 0.62 - legSwing * 0.3, bodyColor);
+
+  /* Arme (nach vorne unten gestreckt) */
+  ctx.strokeStyle = bodyColor;
+  ctx.lineCap = 'round';
+  ctx.lineWidth = r * 0.3;
+  ctx.beginPath();
+  ctx.moveTo(-r * 0.5, -r * 0.1);
+  ctx.lineTo(-r * 0.62, r * 0.7 + armSwing);
+  ctx.moveTo(r * 0.5, -r * 0.1);
+  ctx.lineTo(r * 0.62, r * 0.7 - armSwing);
+  ctx.stroke();
+
+  /* Körper */
+  ctx.fillStyle = bodyColor;
+  this._roundRect(ctx, -r * 0.62, -r * 0.55, r * 1.24, r * 1.25, r * 0.4);
+  ctx.fill();
+  /* Brust-Schatten */
+  ctx.fillStyle = darkColor;
+  this._roundRect(ctx, -r * 0.4, -r * 0.1, r * 0.8, r * 0.5, r * 0.2);
+  ctx.fill();
+
+  /* Typ-Details */
+  if (this.typeKey === 'brute') {
+    /* Schultern/Panzerplatten */
+    ctx.fillStyle = lightColor;
+    this._roundRect(ctx, -r * 0.8, -r * 0.6, r * 0.4, r * 0.5, r * 0.15);
+    ctx.fill();
+    this._roundRect(ctx, r * 0.4, -r * 0.6, r * 0.4, r * 0.5, r * 0.15);
+    ctx.fill();
+  } else if (this.typeKey === 'spitter') {
+    /* aufgedunsener Bauch */
+    ctx.fillStyle = lightColor;
+    ctx.beginPath();
+    ctx.arc(0, r * 0.25, r * 0.5, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (this.typeKey === 'runner') {
+    /* Geschwindigkeitslinien */
+    if (!flash && this.state === 'walk') {
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.9, -r * 0.6);
+      ctx.lineTo(-r * 0.9, -r * 1.3);
+      ctx.moveTo(r * 0.9, -r * 0.4);
+      ctx.lineTo(r * 0.9, -r * 1.1);
+      ctx.stroke();
+    }
+  }
+
+  /* Kopf */
+  var headY = this.typeKey === 'runner' ? -r * 0.5 : -r * 0.75;
+  ctx.fillStyle = flash ? '#ffffff' : Utils.shade(def.color, 18);
+  ctx.beginPath();
+  ctx.arc(0, headY, r * 0.42, 0, Math.PI * 2);
+  ctx.fill();
+
+  /* Augen (leuchtend) */
+  if (!flash) {
+    ctx.fillStyle = this.typeKey === 'spitter' ? '#c7f24a' : '#ff3b30';
+    ctx.beginPath();
+    ctx.arc(-r * 0.16, headY - r * 0.05, r * 0.07, 0, Math.PI * 2);
+    ctx.arc(r * 0.16, headY - r * 0.05, r * 0.07, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  /* Spucker-Maul */
+  if (this.typeKey === 'spitter') {
+    ctx.fillStyle = flash ? '#cccccc' : '#3d2450';
+    ctx.beginPath();
+    ctx.ellipse(0, headY + r * 0.22, r * 0.16, r * 0.12, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+
+  /* HP-Balken */
+  if (this.hp < this.maxHp && this.state !== 'dying') {
+    var bw = r * 1.6;
+    var bh = 4 * U;
+    var bx = this.x - bw / 2;
+    var by = this.y - r * 1.5;
+    var frac = Utils.clamp(this.hp / this.maxHp, 0, 1);
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+    ctx.fillStyle = frac > 0.5 ? '#9fe870' : (frac > 0.25 ? '#ffb454' : '#ff6b57');
+    ctx.fillRect(bx, by, bw * frac, bh);
+  }
+
+  /* Slow-Markierung */
+  if (this.slowTimer > 0 && this.state !== 'dying') {
+    ctx.fillStyle = 'rgba(120,190,255,0.8)';
+    ctx.font = '700 ' + Math.round(11 * U) + 'px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('❄', this.x, this.y - r * 1.8);
+  }
+};
+
+/* Hilfs-Zeichner */
+Zombie.prototype._limb = function (ctx, x, y, w, h, color) {
+  ctx.fillStyle = color;
+  this._roundRect(ctx, x - w / 2, y, w, h, w / 2);
+  ctx.fill();
+};
+
+Zombie.prototype._roundRect = function (ctx, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+};
+
+</script>
+  <script>
+/* ============ player.js — Spieler, Waffe, Zielen, Schießen ============ */
+
+function Player(game) {
+  this.game = game;
+  this.x = game.W / 2;
+  this.y = game.playerY;
+
+  /* Waffen-Stats (werden durch Upgrades verändert) */
+  this.damage = CONFIG.PLAYER.baseDamage;
+  this.fireInterval = CONFIG.PLAYER.baseFireInterval;
+  this.magSize = CONFIG.PLAYER.baseMagSize;
+  this.reloadTime = CONFIG.PLAYER.baseReloadTime;
+  this.bulletSpeed = CONFIG.PLAYER.baseBulletSpeed;
+  this.spread = CONFIG.PLAYER.baseSpread;
+  this.pierce = 0;
+  this.critChance = 0;
+  this.slowOnHit = 0;
+  this.pellets = 1;
+
+  this.ammo = this.magSize;
+  this.reloading = false;
+  this.reloadTimer = 0;
+  this.fireCooldown = 0;
+  this.recoil = 0;
+  this.muzzleFlash = 0;
+
+  this.aimAngle = -Math.PI / 2;   /* nach oben */
+  this.gunAngle = this.aimAngle;
+
+  this.hp = CONFIG.PLAYER.maxHp;
+  this.maxHp = CONFIG.PLAYER.maxHp;
+  this.hurtFlash = 0;
+
+  this.firing = false;
+}
+
+Player.prototype.reset = function () {
+  this.damage = CONFIG.PLAYER.baseDamage;
+  this.fireInterval = CONFIG.PLAYER.baseFireInterval;
+  this.magSize = CONFIG.PLAYER.baseMagSize;
+  this.reloadTime = CONFIG.PLAYER.baseReloadTime;
+  this.bulletSpeed = CONFIG.PLAYER.baseBulletSpeed;
+  this.spread = CONFIG.PLAYER.baseSpread;
+  this.pierce = 0;
+  this.critChance = 0;
+  this.slowOnHit = 0;
+  this.pellets = 1;
+  this.ammo = this.magSize;
+  this.reloading = false;
+  this.reloadTimer = 0;
+  this.fireCooldown = 0;
+  this.recoil = 0;
+  this.hp = this.maxHp;
+  this.hurtFlash = 0;
+  this.firing = false;
+  this.x = this.game.W / 2;
+  this.y = this.game.playerY;
+};
+
+/* Zielen mit leichtem Aim-Assist (hilft auf Touch) */
+Player.prototype.setAim = function (tx, ty) {
+  var targetX = tx, targetY = ty;
+  var zombies = this.game.zombies;
+  var bestD = CONFIG.AIM_ASSIST_RADIUS * this.game.U;
+  var bestZ = null;
+  for (var i = 0; i < zombies.length; i++) {
+    var z = zombies[i];
+    if (z.state === 'dying' || z.state === 'dead') continue;
+    var d = Utils.dist(tx, ty, z.x, z.y);
+    if (d < bestD) { bestD = d; bestZ = z; }
+  }
+  if (bestZ) {
+    var s = CONFIG.AIM_ASSIST_STRENGTH;
+    targetX = Utils.lerp(tx, bestZ.x, s);
+    targetY = Utils.lerp(ty, bestZ.y, s);
+  }
+  this.aimAngle = Utils.angleTo(this.x, this.y, targetX, targetY);
+};
+
+Player.prototype.startReload = function () {
+  if (this.reloading || this.ammo >= this.magSize) return;
+  this.reloading = true;
+  this.reloadTimer = this.reloadTime;
+  AudioSys.reloadStart();
+};
+
+Player.prototype.reloadProgress = function () {
+  if (!this.reloading) return 0;
+  return Utils.clamp(1 - this.reloadTimer / this.reloadTime, 0, 1);
+};
+
+Player.prototype.tryShoot = function () {
+  if (this.reloading || this.fireCooldown > 0) return;
+  if (this.ammo <= 0) {
+    AudioSys.dryFire();
+    this.startReload();
+    return;
+  }
+  this.ammo--;
+  this.fireCooldown = this.fireInterval;
+  this.recoil = 1;
+  this.muzzleFlash = 0.06;
+
+  var gunLen = 30 * this.game.U;
+  var mx = this.x + Math.cos(this.gunAngle) * gunLen;
+  var my = this.y + Math.sin(this.gunAngle) * gunLen;
+  var n = this.pellets;
+  for (var pi = 0; pi < n; pi++) {
+    var offset = 0;
+    if (n > 1) offset = (pi - (n - 1) / 2) * this.spread * 2;
+    offset += Utils.rand(-this.spread, this.spread) * 0.5;
+    var angle = this.gunAngle + offset;
+    var crit = Math.random() < this.critChance;
+    var dmg = this.damage * (crit ? 2 : 1);
+    this.game.spawnBullet(mx, my, angle, dmg, {
+      crit: crit,
+      pierce: this.pierce,
+      slow: this.slowOnHit,
+      speed: this.bulletSpeed
+    });
+  }
+
+  Particles.muzzle(mx, my, this.gunAngle);
+  Particles.shell(this.x, this.y, this.gunAngle);
+  AudioSys.shoot();
+  this.game.addShake(crit ? 5 : 3);
+
+  if (this.ammo <= 0) this.startReload();
+};
+
+Player.prototype.update = function (dt) {
+  if (this.fireCooldown > 0) this.fireCooldown -= dt;
+  if (this.recoil > 0) this.recoil = Math.max(0, this.recoil - dt * 6);
+  if (this.muzzleFlash > 0) this.muzzleFlash -= dt;
+  if (this.hurtFlash > 0) this.hurtFlash -= dt;
+
+  /* Waffe sanft zum Ziel drehen */
+  var diff = this.aimAngle - this.gunAngle;
+  while (diff > Math.PI) diff -= Math.PI * 2;
+  while (diff < -Math.PI) diff += Math.PI * 2;
+  this.gunAngle += diff * Utils.clamp(dt * 18, 0, 1);
+
+  /* Nachladen */
+  if (this.reloading) {
+    this.reloadTimer -= dt;
+    if (this.reloadTimer <= 0) {
+      this.reloading = false;
+      this.ammo = this.magSize;
+      AudioSys.reloadDone();
+    }
+  }
+
+  /* Dauerfeuer */
+  if (this.firing) this.tryShoot();
+};
+
+Player.prototype.hurt = function (amount) {
+  this.hp -= amount;
+  this.hurtFlash = 0.3;
+};
+
+/* ---------- Zeichnen ---------- */
+
+/* Körper (wird UNTER der Barrikade gezeichnet) */
+Player.prototype.drawBody = function (ctx, U) {
+  var x = this.x, y = this.y;
+  var r = 20 * U;
+  ctx.save();
+  /* Schatten */
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath();
+  ctx.ellipse(x, y + r * 0.7, r * 1.1, r * 0.4, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  var body = this.hurtFlash > 0 ? '#ff8f80' : '#3f4a5a';
+  var bodyDark = this.hurtFlash > 0 ? '#e06a5a' : '#2c3440';
+
+  /* Schultern/Körper */
+  ctx.fillStyle = body;
+  ctx.beginPath();
+  ctx.ellipse(x, y + r * 0.2, r * 0.95, r * 0.75, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = bodyDark;
+  ctx.beginPath();
+  ctx.ellipse(x, y + r * 0.45, r * 0.8, r * 0.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  /* Kopf mit Helm */
+  ctx.fillStyle = this.hurtFlash > 0 ? '#ffb0a0' : '#d9b38c';
+  ctx.beginPath();
+  ctx.arc(x, y - r * 0.5, r * 0.42, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = this.hurtFlash > 0 ? '#ff9f8f' : '#4a5568';
+  ctx.beginPath();
+  ctx.arc(x, y - r * 0.55, r * 0.46, Math.PI, 0);
+  ctx.fill();
+  ctx.restore();
+};
+
+/* Waffe (wird ÜBER der Barrikade gezeichnet) */
+Player.prototype.drawGun = function (ctx, U) {
+  var x = this.x, y = this.y - 6 * U;
+  var recoilOff = this.recoil * 7 * U;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(this.gunAngle);
+  ctx.translate(-recoilOff, 0);
+
+  var len = 30 * U;
+  /* Schaft */
+  ctx.fillStyle = '#6b543c';
+  ctx.fillRect(-6 * U, -3.5 * U, 12 * U, 7 * U);
+  /* Lauf */
+  ctx.fillStyle = '#4a5262';
+  ctx.fillRect(0, -3 * U, len, 6 * U);
+  ctx.fillStyle = '#67718a';
+  ctx.fillRect(len * 0.55, -3.8 * U, len * 0.5, 7.6 * U);
+  /* Mündung */
+  ctx.fillStyle = '#2b303c';
+  ctx.fillRect(len - 3 * U, -3.4 * U, 4 * U, 6.8 * U);
+
+  /* Mündungsfeuer */
+  if (this.muzzleFlash > 0) {
+    var a = this.muzzleFlash / 0.06;
+    ctx.globalAlpha = a;
+    ctx.fillStyle = '#fff3c4';
+    ctx.beginPath();
+    ctx.moveTo(len + 2 * U, 0);
+    ctx.lineTo(len + 16 * U, -7 * U);
+    ctx.lineTo(len + 22 * U, 0);
+    ctx.lineTo(len + 16 * U, 7 * U);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#ffd97a';
+    ctx.beginPath();
+    ctx.arc(len + 4 * U, 0, 6 * U, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+};
+
+</script>
+  <script>
+/* ============ waves.js — Wellenaufbau und Upgrade-Pool ============ */
+
+var Waves = {
+
+  /* Erzeugt den Spawn-Plan für Welle n */
+  generate: function (n) {
+    var cfg = CONFIG.WAVES;
+    var count = Math.round(5 + n * 1.9);
+    var pool = [{ key: 'walker', w: 10 }];
+    if (n >= cfg.unlocks.runner) pool.push({ key: 'runner', w: 4 + n * 0.5 });
+    if (n >= cfg.unlocks.brute) pool.push({ key: 'brute', w: 2 + n * 0.4 });
+    if (n >= cfg.unlocks.spitter) pool.push({ key: 'spitter', w: 2 + n * 0.4 });
+
+    var spawns = [];
+    for (var i = 0; i < count; i++) spawns.push(this._weightedPick(pool));
+
+    return {
+      number: n,
+      spawns: spawns,
+      spawnInterval: Math.max(cfg.spawnIntervalMin, cfg.spawnIntervalBase - n * 0.06),
+      hpMult: 1 + (n - 1) * cfg.hpGrowthPerWave,
+      speedMult: 1 + (n - 1) * cfg.speedGrowthPerWave,
+      count: count
+    };
+  },
+
+  _weightedPick: function (pool) {
+    var total = 0, i;
+    for (i = 0; i < pool.length; i++) total += pool[i].w;
+    var r = Math.random() * total;
+    for (i = 0; i < pool.length; i++) {
+      r -= pool[i].w;
+      if (r <= 0) return pool[i].key;
+    }
+    return pool[0].key;
+  },
+
+  /* Wählt `count` unterschiedliche Upgrades aus */
+  pickUpgrades: function (count) {
+    return Utils.shuffle(UPGRADES).slice(0, count);
+  }
+};
+
+/* ---------- Upgrade-Definitionen ---------- */
+
+var UPGRADES = [
+  {
+    id: 'damage', icon: '💥', name: 'Mehr Schaden',
+    desc: '+6 Schaden pro Projektil.',
+    apply: function (p) { p.damage += 6; }
+  },
+  {
+    id: 'firerate', icon: '🔫', name: 'Höhere Feuerrate',
+    desc: '15% schneller schießen.',
+    apply: function (p) { p.fireInterval = Math.max(0.05, p.fireInterval * 0.85); }
+  },
+  {
+    id: 'mag', icon: '📦', name: 'Großes Magazin',
+    desc: '+6 Magazingröße, sofort nachladen.',
+    apply: function (p) { p.magSize += 6; p.ammo = p.magSize; p.reloading = false; }
+  },
+  {
+    id: 'reload', icon: '🔄', name: 'Schnelllader',
+    desc: '30% schnellere Nachladzeit.',
+    apply: function (p) { p.reloadTime = Math.max(0.35, p.reloadTime * 0.7); }
+  },
+  {
+    id: 'pierce', icon: '🗡️', name: 'Durchschlag',
+    desc: 'Projektil durchbohrt einen zusätzlichen Zombie.',
+    apply: function (p) { p.pierce += 1; }
+  },
+  {
+    id: 'crit', icon: '🎯', name: 'Präzision',
+    desc: '+12% Kritik-Chance (doppelter Schaden).',
+    apply: function (p) { p.critChance = Math.min(0.6, p.critChance + 0.12); }
+  },
+  {
+    id: 'slow', icon: '❄️', name: 'Kältemunition',
+    desc: 'Treffer verlangsamen Zombies zusätzlich.',
+    apply: function (p) { p.slowOnHit = Math.max(0.3, (p.slowOnHit || 0.7) - 0.15); }
+  },
+  {
+    id: 'velocity', icon: '💨', name: 'High Velocity',
+    desc: '+25% Schussgeschwindigkeit (flachere Trajektorie).',
+    apply: function (p) { p.bulletSpeed *= 1.25; }
+  },
+  {
+    id: 'spread', icon: '🔱', name: 'Schrotschuss',
+    desc: '+1 Projektil pro Schuss, weiter Fächer.',
+    apply: function (p) { p.pellets += 1; p.spread = Math.min(0.22, p.spread + 0.02); }
+  },
+  {
+    id: 'repair', icon: '🧱', name: 'Barrikade reparieren',
+    desc: 'Barrikade wird sofort wiederhergestellt.',
+    apply: function (p, g) { g.repairBarricade(); }
+  },
+  {
+    id: 'fortify', icon: '🛡️', name: 'Barrikade verstärken',
+    desc: '+100 maximale Barrikaden-HP (und heilt sie).',
+    apply: function (p, g) { g.fortifyBarricade(100); }
+  },
+  {
+    id: 'heal', icon: '⛑️', name: 'Sanitäter',
+    desc: '+50 Leben für den Spieler.',
+    apply: function (p) { p.hp = Math.min(p.maxHp, p.hp + 50); }
+  },
+  {
+    id: 'largecal', icon: '☄️', name: 'Großes Kaliber',
+    desc: '+12 Schaden, dafür 10% langsamer.',
+    apply: function (p) { p.damage += 12; p.fireInterval *= 1.10; }
+  }
+];
+
+</script>
+  <script>
+/* ============ input.js — Touch- und Maus-Eingabe ============ */
+
+var Input = {
+  game: null,
+  canvas: null,
+  pressing: false,
+  x: 0,
+  y: 0,
+
+  init: function (game) {
+    this.game = game;
+    this.canvas = game.canvas;
+    var self = this;
+
+    function toGame(e) {
+      var rect = self.canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - rect.left),
+        y: (e.clientY - rect.top)
+      };
+    }
+
+    function down(e) {
+      if (game.state !== 'playing') return;
+      if (e.preventDefault) e.preventDefault();
+      var p = toGame(e);
+      self.x = p.x; self.y = p.y;
+      self.pressing = true;
+      game.player.firing = true;
+      game.player.setAim(p.x, p.y);
+      if (self.canvas.setPointerCapture && e.pointerId !== undefined) {
+        try { self.canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+    }
+
+    function move(e) {
+      var p = toGame(e);
+      self.x = p.x; self.y = p.y;
+      if (game.state === 'playing') {
+        game.player.setAim(p.x, p.y);
+      }
+    }
+
+    function up(e) {
+      self.pressing = false;
+      if (game.player) game.player.firing = false;
+    }
+
+    if (window.PointerEvent) {
+      this.canvas.addEventListener('pointerdown', down, { passive: false });
+      window.addEventListener('pointermove', move, { passive: true });
+      window.addEventListener('pointerup', up, { passive: true });
+      window.addEventListener('pointercancel', up, { passive: true });
+    } else {
+      /* Fallback für sehr alte Browser */
+      this.canvas.addEventListener('touchstart', function (e) {
+        if (e.touches.length) down(e.touches[0]);
+        e.preventDefault();
+      }, { passive: false });
+      this.canvas.addEventListener('touchmove', function (e) {
+        if (e.touches.length) move(e.touches[0]);
+        e.preventDefault();
+      }, { passive: false });
+      window.addEventListener('touchend', up);
+      this.canvas.addEventListener('mousedown', down);
+      window.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', up);
+    }
+
+    /* Kontextmenü blockieren (Rechtskalt / langes Drücken) */
+    this.canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+    /* Tastatur (optional, fürs Desktop-Spiel) */
+    window.addEventListener('keydown', function (e) {
+      if (e.repeat) return;
+      var k = e.key.toLowerCase();
+      if (k === 'r') { game.player.startReload(); }
+      else if (k === 'p' || k === 'escape') { game.togglePause(); }
+      else if (k === ' ' || k === 'enter') {
+        if (game.state === 'start') game.startGame();
+        else if (game.state === 'gameover') game.startGame();
+      }
+    });
+  }
+};
+
+</script>
+  <script>
+/* ============ ui.js — DOM-Overlays, HUD, Menüs ============ */
+
+var UI = {
+  game: null,
+  els: {},
+  _ammoSize: -1,
+  _announceTimer: null,
+
+  init: function (game) {
+    this.game = game;
+    var $ = function (id) { return document.getElementById(id); };
+    this.els = {
+      hud: $('hud'),
+      hudWave: $('hud-wave'),
+      hudScore: $('hud-score'),
+      hudHigh: $('hud-high'),
+      ammoIcons: $('ammo-icons'),
+      reloadWrap: $('reload-bar-wrap'),
+      reloadBar: $('reload-bar'),
+      btnReload: $('btn-reload'),
+      screenStart: $('screen-start'),
+      screenPause: $('screen-pause'),
+      screenUpgrade: $('screen-upgrade'),
+      screenGameover: $('screen-gameover'),
+      upgradeCards: $('upgrade-cards'),
+      upgradeTitle: $('upgrade-title'),
+      startHigh: $('start-high'),
+      goWave: $('go-wave'),
+      goScore: $('go-score'),
+      goKills: $('go-kills'),
+      goHigh: $('go-high'),
+      goNewrecord: $('go-newrecord'),
+      waveAnnounce: $('wave-announce'),
+      waveAnnounceText: $('wave-announce-text')
+    };
+    this.bind();
+  },
+
+  bind: function () {
+    var g = this.game;
+    function on(id, fn) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('click', function (e) { e.preventDefault(); fn(); });
+    }
+    on('btn-start', function () { AudioSys.init(); AudioSys.click(); g.startGame(); });
+    on('btn-resume', function () { AudioSys.click(); g.togglePause(); });
+    on('btn-quit', function () { AudioSys.click(); g.quitToMenu(); });
+    on('btn-restart', function () { AudioSys.init(); AudioSys.click(); g.startGame(); });
+    on('btn-menu', function () { AudioSys.click(); g.quitToMenu(); });
+    on('btn-pause', function () { AudioSys.click(); g.togglePause(); });
+    on('btn-reload', function () { g.player.startReload(); });
+  },
+
+  /* Sichtbarkeit für einen Spielzustand setzen */
+  sync: function (state) {
+    var e = this.els;
+    e.screenStart.classList.add('hidden');
+    e.screenPause.classList.add('hidden');
+    e.screenUpgrade.classList.add('hidden');
+    e.screenGameover.classList.add('hidden');
+    e.hud.classList.add('hidden');
+
+    if (state === 'start') {
+      e.screenStart.classList.remove('hidden');
+    } else if (state === 'playing') {
+      e.hud.classList.remove('hidden');
+    } else if (state === 'paused') {
+      e.hud.classList.remove('hidden');
+      e.screenPause.classList.remove('hidden');
+    } else if (state === 'upgrade') {
+      e.hud.classList.remove('hidden');
+      e.screenUpgrade.classList.remove('hidden');
+    } else if (state === 'gameover') {
+      e.screenGameover.classList.remove('hidden');
+    }
+  },
+
+  setStartHigh: function (high) {
+    this.els.startHigh.textContent = 'Highscore: ' + Utils.fmt(high);
+  },
+
+  updateHUD: function (player) {
+    var e = this.els;
+    e.hudWave.textContent = 'WELLE ' + this.game.wave;
+    e.hudScore.textContent = Utils.fmt(this.game.score);
+    e.hudHigh.textContent = 'BEST ' + Utils.fmt(this.game.highScore);
+
+    /* Magazin-Icons */
+    if (this._ammoSize !== player.magSize) {
+      this._ammoSize = player.magSize;
+      e.ammoIcons.innerHTML = '';
+      for (var i = 0; i < player.magSize; i++) {
+        var d = document.createElement('div');
+        d.className = 'ammo-round';
+        e.ammoIcons.appendChild(d);
+      }
+    }
+    var rounds = e.ammoIcons.children;
+    for (var j = 0; j < rounds.length; j++) {
+      if (j < player.ammo) rounds[j].classList.remove('spent');
+      else rounds[j].classList.add('spent');
+    }
+
+    /* Reload-Leiste */
+    if (player.reloading) {
+      e.reloadWrap.classList.remove('hidden');
+      e.reloadBar.style.width = (player.reloadProgress() * 100) + '%';
+    } else {
+      e.reloadWrap.classList.add('hidden');
+    }
+
+    /* Reload-Button-dringend */
+    if (player.ammo === 0 || player.reloading) e.btnReload.classList.add('urgent');
+    else e.btnReload.classList.remove('urgent');
+  },
+
+  renderUpgradeCards: function (waveNumber, upgrades, onSelect) {
+    var e = this.els;
+    e.upgradeTitle.textContent = 'WELLE ' + waveNumber + ' GESCHAFFT';
+    e.upgradeCards.innerHTML = '';
+    for (var i = 0; i < upgrades.length; i++) {
+      (function (up) {
+        var btn = document.createElement('button');
+        btn.className = 'upgrade-card';
+        btn.innerHTML =
+          '<div class="upgrade-icon">' + up.icon + '</div>' +
+          '<div class="upgrade-text">' +
+          '<div class="upgrade-name">' + up.name + '</div>' +
+          '<div class="upgrade-desc">' + up.desc + '</div>' +
+          '</div>';
+        btn.addEventListener('click', function () {
+          AudioSys.upgrade();
+          onSelect(up);
+        });
+        e.upgradeCards.appendChild(btn);
+      })(upgrades[i]);
+    }
+  },
+
+  announce: function (text) {
+    var e = this.els;
+    e.waveAnnounceText.textContent = text;
+    e.waveAnnounce.classList.remove('hidden');
+    var el = e.waveAnnounceText;
+    el.style.animation = 'none';
+    void el.offsetWidth; /* Reflow erzwingen */
+    el.style.animation = '';
+    clearTimeout(this._announceTimer);
+    this._announceTimer = setTimeout(function () {
+      e.waveAnnounce.classList.add('hidden');
+    }, 2200);
+  },
+
+  showGameOver: function (stats) {
+    var e = this.els;
+    e.goWave.textContent = 'Welle ' + stats.wave;
+    e.goScore.textContent = Utils.fmt(stats.score);
+    e.goKills.textContent = Utils.fmt(stats.kills);
+    e.goHigh.textContent = 'Highscore: ' + Utils.fmt(stats.highScore);
+    if (stats.newRecord) e.goNewrecord.classList.remove('hidden');
+    else e.goNewrecord.classList.add('hidden');
+  }
+};
+
+</script>
+  <script>
+/* ============ game.js — Spielzustand, Schleife, Rendering ============ */
+
+var Game = {
+  /* --- Canvas / Layout --- */
+  canvas: null,
+  ctx: null,
+  W: 0, H: 0, U: 1, dpr: 1,
+  barricadeY: 0,
+  playerY: 0,
+
+  /* --- Zustand --- */
+  state: 'start',           /* start | playing | paused | upgrade | gameover */
+  score: 0,
+  highScore: 0,
+  kills: 0,
+  wave: 0,
+  _memoryHigh: 0,
+
+  /* --- Barrikade --- */
+  barricadeHp: 0,
+  barricadeMaxHp: 0,
+
+  /* --- Entitäten --- */
+  player: null,
+  zombies: [],
+  bullets: [],
+  enemySpits: [],
+  stars: [],
+
+  /* --- Wellensteuerung --- */
+  wavePlan: null,
+  spawnQueue: [],
+  spawnTimer: 0,
+  waveInProgress: false,
+  interWaveTimer: 0,
+
+  /* --- Effekte --- */
+  shake: 0,
+  hitStop: 0,
+  lastTime: 0,
+  elapsed: 0,
+
+  /* ---------- Initialisierung ---------- */
+
+  init: function () {
+    this.canvas = document.getElementById('game-canvas');
+    this.ctx = this.canvas.getContext('2d');
+    var self = this;
+
+    window.addEventListener('resize', function () { self.resize(); });
+    window.addEventListener('orientationchange', function () { setTimeout(function () { self.resize(); }, 100); });
+
+    this.resize();
+    this.player = new Player(this);
+    this.loadHighScore();
+
+    UI.init(this);
+    Input.init(this);
+
+    this.reset();
+    UI.setStartHigh(this.highScore);
+    UI.sync('start');
+
+    this.lastTime = performance.now();
+    requestAnimationFrame(function (t) { self.loop(t); });
+  },
+
+  resize: function () {
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = window.innerWidth;
+    var h = window.innerHeight;
+    this.canvas.width = Math.round(w * this.dpr);
+    this.canvas.height = Math.round(h * this.dpr);
+    this.canvas.style.width = w + 'px';
+    this.canvas.style.height = h + 'px';
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+    this.W = w;
+    this.H = h;
+    this.U = h / CONFIG.DESIGN_HEIGHT;
+    this.barricadeY = h * CONFIG.BARRICADE_Y;
+    this.playerY = h * CONFIG.PLAYER_Y;
+
+    if (this.player) {
+      this.player.x = w / 2;
+      this.player.y = this.playerY;
+    }
+
+    /* Sterne für Hintergrund (neu verteilen) */
+    this.stars = [];
+    var n = Math.floor(w * h / 9000);
+    for (var i = 0; i < n; i++) {
+      this.stars.push({
+        x: Math.random() * w,
+        y: Math.random() * h * 0.55,
+        r: Math.random() * 1.4 + 0.4,
+        tw: Math.random() * Math.PI * 2
+      });
+    }
+  },
+
+  /* ---------- Spielstand zurücksetzen ---------- */
+
+  reset: function () {
+    this.score = 0;
+    this.kills = 0;
+    this.wave = 0;
+    this.zombies = [];
+    this.bullets = [];
+    this.enemySpits = [];
+    this.wavePlan = null;
+    this.spawnQueue = [];
+    this.spawnTimer = 0;
+    this.waveInProgress = false;
+    this.interWaveTimer = CONFIG.WAVES.firstDelay;
+    this.shake = 0;
+    this.hitStop = 0;
+    this.elapsed = 0;
+
+    this.barricadeMaxHp = CONFIG.BARRICADE.baseMaxHp;
+    this.barricadeHp = this.barricadeMaxHp;
+
+    Particles.reset();
+    if (this.player) this.player.reset();
+  },
+
+  startGame: function () {
+    AudioSys.init();
+    AudioSys.resume();
+    this.reset();
+    this.state = 'playing';
+    UI.sync('playing');
+  },
+
+  quitToMenu: function () {
+    this.state = 'start';
+    this.reset();
+    UI.setStartHigh(this.highScore);
+    UI.sync('start');
+  },
+
+  togglePause: function () {
+    if (this.state === 'playing') {
+      this.state = 'paused';
+      if (this.player) this.player.firing = false;
+      UI.sync('paused');
+    } else if (this.state === 'paused') {
+      this.state = 'playing';
+      UI.sync('playing');
+    }
+  },
+
+  /* ---------- Highscore ---------- */
+
+  loadHighScore: function () {
+    try {
+      var v = window.localStorage.getItem(CONFIG.STORAGE_KEY);
+      this.highScore = v ? (parseInt(v, 10) || 0) : 0;
+    } catch (e) {
+      this.highScore = this._memoryHigh;
+    }
+  },
+
+  saveHighScore: function () {
+    try {
+      window.localStorage.setItem(CONFIG.STORAGE_KEY, String(this.highScore));
+    } catch (e) {
+      this._memoryHigh = this.highScore;
+    }
+  },
+
+  /* ---------- Wellen ---------- */
+
+  beginWave: function (n) {
+    this.wave = n;
+    this.wavePlan = Waves.generate(n);
+    this.spawnQueue = this.wavePlan.spawns.slice();
+    this.spawnTimer = 0.6;
+    this.waveInProgress = true;
+    UI.announce('WELLE ' + n);
+  },
+
+  updateWaves: function (dt) {
+    if (this.waveInProgress) {
+      if (this.spawnQueue.length > 0) {
+        this.spawnTimer -= dt;
+        if (this.spawnTimer <= 0) {
+          var type = this.spawnQueue.shift();
+          this.spawnZombie(type);
+          /* leicht zufälliger Takt für natürliches Tempo */
+          this.spawnTimer = this.wavePlan.spawnInterval * Utils.rand(0.75, 1.25);
+        }
+      } else {
+        var alive = false;
+        for (var i = 0; i < this.zombies.length; i++) {
+          var z = this.zombies[i];
+          if (z.state === 'walk' || z.state === 'attack') { alive = true; break; }
+        }
+        if (!alive) this.completeWave();
+      }
+    } else {
+      this.interWaveTimer -= dt;
+      if (this.interWaveTimer <= 0) this.beginWave(this.wave + 1);
+    }
+  },
+
+  completeWave: function () {
+    this.waveInProgress = false;
+    this.enemySpits = [];
+    var bonus = CONFIG.SCORE.waveClearBonus * this.wave;
+    this.score += bonus;
+    Particles.text(this.W / 2, this.H * 0.4, '+' + Utils.fmt(bonus), '#8ab4f8', { size: 22, life: 1.2 });
+    AudioSys.waveClear();
+    /* Upgrade-Auswahl zeigen */
+    this.state = 'upgrade';
+    var upgrades = Waves.pickUpgrades(3);
+    var self = this;
+    UI.renderUpgradeCards(this.wave, upgrades, function (up) {
+      self.chooseUpgrade(up);
+    });
+    UI.sync('upgrade');
+  },
+
+  chooseUpgrade: function (up) {
+    up.apply(this.player, this);
+    this.state = 'playing';
+    UI.sync('playing');
+    this.interWaveTimer = CONFIG.WAVES.betweenDelay;
+  },
+
+  /* ---------- Spawnen ---------- */
+
+  spawnZombie: function (typeKey) {
+    var margin = 26 * this.U;
+    var x = Utils.rand(margin, this.W - margin);
+    var y = this.H * CONFIG.SPAWN_Y;
+    var z = new Zombie(typeKey, x, y, this.wave, this.wavePlan.hpMult, this.wavePlan.speedMult);
+    this.zombies.push(z);
+  },
+
+  spawnBullet: function (x, y, angle, damage, opts) {
+    opts = opts || {};
+    var b = new Bullet(x, y, angle, opts.speed || this.player.bulletSpeed, damage, opts);
+    this.bullets.push(b);
+  },
+
+  spawnEnemySpit: function (x, y, tx, ty, damage) {
+    var ang = Utils.angleTo(x, y, tx, ty);
+    var speed = CONFIG.ZOMBIE_TYPES.spitter.spitSpeed * this.U;
+    this.enemySpits.push({
+      x: x, y: y,
+      vx: Math.cos(ang) * speed,
+      vy: Math.sin(ang) * speed,
+      damage: damage,
+      r: 7 * this.U,
+      active: true
+    });
+  },
+
+  /* ---------- Schäden ---------- */
+
+  damageBarricade: function (amount, x, y) {
+    if (this.barricadeHp <= 0) return;
+    this.barricadeHp -= amount;
+    this.addShake(4);
+    if (this.barricadeHp <= 0) {
+      this.barricadeHp = 0;
+      this.addShake(14);
+      AudioSys.playerHurt();
+      Particles.dust(x, y, 24, '#7a6a4f');
+      Particles.text(this.W / 2, this.barricadeY - 40 * this.U, 'BARRIKADE FÄLLT!', '#ff6b57', { size: 20, life: 1.4 });
+    }
+  },
+
+  damagePlayer: function (amount, x, y) {
+    this.player.hurt(amount);
+    this.addShake(9);
+    this.hitStop = Math.max(this.hitStop, 0.05);
+    Particles.blood(x, y, -Math.PI / 2, 12, '#a01f1f');
+    if (this.player.hp <= 0) {
+      this.player.hp = 0;
+      this.gameOver();
+    }
+  },
+
+  repairBarricade: function () {
+    this.barricadeHp = this.barricadeMaxHp;
+    Particles.text(this.W / 2, this.barricadeY - 30 * this.U, 'REPARIERT', '#9fe870', { size: 18 });
+  },
+
+  fortifyBarricade: function (amount) {
+    this.barricadeMaxHp += amount;
+    this.barricadeHp = Math.min(this.barricadeMaxHp, this.barricadeHp + amount);
+    Particles.text(this.W / 2, this.barricadeY - 30 * this.U, 'VERSTÄRKT', '#9fe870', { size: 18 });
+  },
+
+  onZombieKilled: function (z) {
+    this.kills++;
+    var pts = z.def.score;
+    this.score += pts;
+    Particles.text(z.x, z.y - z.radius * this.U, '+' + pts, '#9fe870', { size: 15, life: 0.7 });
+    AudioSys.kill();
+    if (z.typeKey === 'brute') {
+      this.hitStop = Math.max(this.hitStop, 0.05);
+      this.addShake(8);
+    }
+  },
+
+  addShake: function (amount) {
+    this.shake = Math.max(this.shake, amount);
+  },
+
+  gameOver: function () {
+    if (this.state === 'gameover') return;
+    this.state = 'gameover';
+    if (this.player) this.player.firing = false;
+    var newRecord = false;
+    if (this.score > this.highScore) {
+      this.highScore = this.score;
+      newRecord = true;
+      this.saveHighScore();
+    }
+    AudioSys.gameOver();
+    UI.showGameOver({
+      wave: this.wave,
+      score: this.score,
+      kills: this.kills,
+      highScore: this.highScore,
+      newRecord: newRecord
+    });
+    UI.sync('gameover');
+  },
+
+  /* ---------- Haupt-Schleife ---------- */
+
+  loop: function (t) {
+    var self = this;
+    requestAnimationFrame(function (tt) { self.loop(tt); });
+
+    var rawDt = (t - this.lastTime) / 1000;
+    this.lastTime = t;
+    if (rawDt > 0.05) rawDt = 0.05;   /* Lobby-/Tab-Wechsel abfangen */
+    if (rawDt < 0) rawDt = 0;
+
+    var dt = rawDt;
+    if (this.hitStop > 0) {
+      this.hitStop -= rawDt;
+      dt = rawDt * 0.3;               /* kurzer Slow-Motion-Moment bei großen Treffern */
+    }
+
+    if (this.state === 'playing') {
+      this.update(dt);
+    }
+    this.render(rawDt);
+  },
+
+  update: function (dt) {
+    this.elapsed += dt;
+    this.updateWaves(dt);
+    this.updateZombies(dt);
+    this.updateBullets(dt);
+    this.updateEnemySpits(dt);
+    this.player.update(dt);
+    this.collisions();
+    Particles.update(dt);
+
+    /* Shake abklingen lassen */
+    this.shake *= Math.pow(0.001, dt);
+    if (this.shake < 0.2) this.shake = 0;
+
+    UI.updateHUD(this.player);
+  },
+
+  updateZombies: function (dt) {
+    for (var i = this.zombies.length - 1; i >= 0; i--) {
+      var z = this.zombies[i];
+      z.update(dt, this);
+      if (z.state === 'dead') this.zombies.splice(i, 1);
+    }
+  },
+
+  updateBullets: function (dt) {
+    for (var i = this.bullets.length - 1; i >= 0; i--) {
+      var b = this.bullets[i];
+      b.update(dt);
+      if (!b.active || b.y < -60 || b.x < -60 || b.x > this.W + 60) {
+        this.bullets.splice(i, 1);
+      }
+    }
+  },
+
+  updateEnemySpits: function (dt) {
+    var frontY = this.barricadeHp > 0 ? this.barricadeY : this.playerY;
+    for (var i = this.enemySpits.length - 1; i >= 0; i--) {
+      var s = this.enemySpits[i];
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      if (s.y >= frontY) {
+        /* Einschlag */
+        if (this.barricadeHp > 0) {
+          this.damageBarricade(s.damage, s.x, frontY);
+          AudioSys.barricadeHit();
+        } else {
+          this.damagePlayer(s.damage, s.x, s.y);
+        }
+        Particles.blood(s.x, frontY, -Math.PI / 2, 8, '#7a9c3f');
+        this.enemySpits.splice(i, 1);
+      } else if (s.y > this.H + 40 || s.x < -40 || s.x > this.W + 40) {
+        this.enemySpits.splice(i, 1);
+      }
+    }
+  },
+
+  collisions: function () {
+    for (var i = this.bullets.length - 1; i >= 0; i--) {
+      var b = this.bullets[i];
+      if (!b.active) continue;
+      var bAngle = Math.atan2(b.vy, b.vx);
+      for (var j = 0; j < this.zombies.length; j++) {
+        var z = this.zombies[j];
+        if (z.state === 'dying' || z.state === 'dead') continue;
+        if (b.hitSet[z.id]) continue;
+        if (Utils.circleHit(b.x, b.y, b.radius, z.x, z.y, z.radius * this.U + 3)) {
+          /* Treffer! */
+          b.hitSet[z.id] = true;
+          var killed = z.takeDamage(b.damage, bAngle, this, {
+            crit: b.crit,
+            slow: b.slowOnHit || 0,
+            slowTime: 1.3
+          });
+          Particles.spark(b.x, b.y, bAngle + Math.PI, 4);
+          if (b.crit) {
+            Particles.text(z.x, z.y - z.radius * this.U - 10 * this.U,
+              Math.round(b.damage) + '!', '#ffd24a', { size: 18, life: 0.6 });
+          }
+          AudioSys.hit();
+          this.addShake(b.crit ? 4 : 2);
+          if (b.onHit()) {
+            this.bullets.splice(i, 1);
+            break;
+          }
+          /* bei Durchschlag: weiter mit nächstem Zombie (Schleife läuft weiter) */
+        }
+      }
+    }
+  },
+
+  /* ---------- Rendering ---------- */
+
+  render: function (rawDt) {
+    var ctx = this.ctx;
+    this.drawBackground(ctx);
+
+    ctx.save();
+    if (this.shake > 0.2) {
+      ctx.translate(Utils.rand(-this.shake, this.shake), Utils.rand(-this.shake, this.shake));
+    }
+
+    this.drawZombies(ctx);
+    this.drawEnemySpits(ctx);
+    this.player.drawBody(ctx, this.U);
+    this.drawBarricade(ctx);
+    this.player.drawGun(ctx, this.U);
+    this.drawBullets(ctx);
+    Particles.draw(ctx);
+    this.drawBars(ctx);
+
+    ctx.restore();
+
+    this.drawVignette(ctx);
+  },
+
+  drawBackground: function (ctx) {
+    var w = this.W, h = this.H;
+    /* Himmel/Boden-Verlauf */
+    var g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#0a0d15');
+    g.addColorStop(0.5, '#141a26');
+    g.addColorStop(0.78, '#1a1f2b');
+    g.addColorStop(1, '#0e1016');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    /* Sterne */
+    ctx.fillStyle = '#aab4c8';
+    for (var i = 0; i < this.stars.length; i++) {
+      var s = this.stars[i];
+      var tw = 0.4 + 0.6 * Math.abs(Math.sin(this.elapsed * 0.8 + s.tw));
+      ctx.globalAlpha = tw * 0.7;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    /* Mond */
+    var mx = w * 0.82, my = h * 0.12, mr = 34 * this.U;
+    var mg = ctx.createRadialGradient(mx, my, mr * 0.4, mx, my, mr * 2.4);
+    mg.addColorStop(0, 'rgba(220,228,240,0.30)');
+    mg.addColorStop(1, 'rgba(220,228,240,0)');
+    ctx.fillStyle = mg;
+    ctx.beginPath();
+    ctx.arc(mx, my, mr * 2.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#d8dee9';
+    ctx.beginPath();
+    ctx.arc(mx, my, mr, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(160,170,190,0.5)';
+    ctx.beginPath();
+    ctx.arc(mx - mr * 0.3, my - mr * 0.2, mr * 0.18, 0, Math.PI * 2);
+    ctx.arc(mx + mr * 0.25, my + mr * 0.3, mr * 0.13, 0, Math.PI * 2);
+    ctx.fill();
+
+    /* Nebel oben (Spawn-Zone) */
+    var fog = ctx.createLinearGradient(0, 0, 0, h * 0.3);
+    fog.addColorStop(0, 'rgba(90,110,130,0.20)');
+    fog.addColorStop(1, 'rgba(90,110,130,0)');
+    ctx.fillStyle = fog;
+    ctx.fillRect(0, 0, w, h * 0.3);
+
+    /* Bodenschattierung unterhalb der Barrikade */
+    var ground = ctx.createLinearGradient(0, this.barricadeY, 0, h);
+    ground.addColorStop(0, 'rgba(30,26,20,0.0)');
+    ground.addColorStop(1, 'rgba(20,16,12,0.55)');
+    ctx.fillStyle = ground;
+    ctx.fillRect(0, this.barricadeY, w, h - this.barricadeY);
+  },
+
+  drawZombies: function (ctx) {
+    /* nach y sortieren: weiter unten = weiter vorne */
+    var sorted = this.zombies.slice().sort(function (a, b) { return a.y - b.y; });
+    for (var i = 0; i < sorted.length; i++) sorted[i].draw(ctx, this.U);
+  },
+
+  drawBullets: function (ctx) {
+    for (var i = 0; i < this.bullets.length; i++) this.bullets[i].draw(ctx, this.U);
+  },
+
+  drawEnemySpits: function (ctx) {
+    for (var i = 0; i < this.enemySpits.length; i++) {
+      var s = this.enemySpits[i];
+      ctx.fillStyle = '#9fc76a';
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(159,199,106,0.35)';
+      ctx.beginPath();
+      ctx.arc(s.x - s.vx * 0.02, s.y - s.vy * 0.02, s.r * 0.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  },
+
+  drawBarricade: function (ctx) {
+    var U = this.U;
+    var y = this.barricadeY;
+    var frac = Utils.clamp(this.barricadeHp / this.barricadeMaxHp, 0, 1);
+    var w = this.W;
+
+    /* Holzpfosten */
+    ctx.fillStyle = Utils.shade('#5a4632', Math.round(-30 * (1 - frac)));
+    var postW = 12 * U;
+    for (var px = w * 0.12; px < w; px += w * 0.25) {
+      ctx.fillRect(px - postW / 2, y - 20 * U, postW, 44 * U);
+    }
+
+    /* Sandsäcke in Reihen */
+    var bagW = 40 * U, bagH = 20 * U;
+    var rows = 3;
+    var baseColor = Utils.mixColor('#6b5b3a', '#8a7a52', frac);
+    var darkColor = Utils.shade(baseColor, -34);
+
+    for (var r = 0; r < rows; r++) {
+      var ry = y + (rows - 1 - r) * bagH * 0.62;
+      var offset = (r % 2) * bagW * 0.5;
+      /* stark beschädigt: einige Säcke fehlen */
+      for (var x = -bagW; x < w + bagW; x += bagW) {
+        var seed = (x * 13 + r * 7) % 10;
+        if (frac < 0.5 && seed < (0.5 - frac) * 8) continue; /* fehlende Säcke */
+        ctx.fillStyle = (seed % 2 === 0) ? baseColor : darkColor;
+        ctx.beginPath();
+        ctx.ellipse(x + offset, ry, bagW * 0.55, bagH * 0.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        /* Lichtreflex */
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.beginPath();
+        ctx.ellipse(x + offset - bagW * 0.12, ry - bagH * 0.18, bagW * 0.3, bagH * 0.22, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    /* Risse bei Schaden */
+    if (frac < 0.66) {
+      ctx.strokeStyle = 'rgba(20,14,8,0.6)';
+      ctx.lineWidth = 2 * U;
+      var cracks = Math.round((1 - frac) * 6);
+      for (var c = 0; c < cracks; c++) {
+        var cx = ((c * 97) % 100) / 100 * w;
+        ctx.beginPath();
+        ctx.moveTo(cx, y - 14 * U);
+        ctx.lineTo(cx + 8 * U, y + 6 * U);
+        ctx.lineTo(cx - 4 * U, y + 18 * U);
+        ctx.stroke();
+      }
+    }
+
+    /* Barrikaden-HP-Balken */
+    var bw = Math.min(240 * U, w * 0.6);
+    var bx = w / 2 - bw / 2;
+    var by = y - 34 * U;
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.fillRect(bx - 2, by - 2, bw + 4, 10 * U + 4);
+    var hpc = frac > 0.5 ? '#9fe870' : (frac > 0.25 ? '#ffb454' : '#ff6b57');
+    ctx.fillStyle = hpc;
+    ctx.fillRect(bx, by, bw * frac, 10 * U);
+    ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(bx, by, bw, 10 * U);
+  },
+
+  drawBars: function (ctx) {
+    /* Spieler-HP über dem Kopf */
+    var p = this.player;
+    var U = this.U;
+    var frac = Utils.clamp(p.hp / p.maxHp, 0, 1);
+    var bw = 60 * U, bh = 6 * U;
+    var bx = p.x - bw / 2;
+    var by = p.y - 42 * U;
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+    ctx.fillStyle = frac > 0.5 ? '#9fe870' : (frac > 0.25 ? '#ffb454' : '#ff6b57');
+    ctx.fillRect(bx, by, bw * frac, bh);
+  },
+
+  drawVignette: function (ctx) {
+    var w = this.W, h = this.H;
+    /* Grund-Vignette */
+    var g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75);
+    g.addColorStop(0, 'rgba(0,0,0,0)');
+    g.addColorStop(1, 'rgba(0,0,0,0.45)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    /* Roter Flash bei Spielerschaden */
+    var p = this.player;
+    var hurtA = 0;
+    if (p.hurtFlash > 0) hurtA = Math.max(hurtA, p.hurtFlash);
+    if (p.hp / p.maxHp < 0.3 && this.state === 'playing') {
+      hurtA = Math.max(hurtA, 0.18 + 0.1 * Math.sin(this.elapsed * 6));
+    }
+    if (hurtA > 0) {
+      var rg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.max(w, h) * 0.7);
+      rg.addColorStop(0, 'rgba(255,0,0,0)');
+      rg.addColorStop(1, 'rgba(200,0,0,' + Utils.clamp(hurtA, 0, 0.6) + ')');
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, w, h);
+    }
+  }
+};
+
+</script>
+  <script>
+/* ============ main.js — Startpunkt ============ */
+
+(function () {
+  function boot() {
+    try {
+      Game.init();
+    } catch (e) {
+      /* Sichtbare Fehlermeldung, falls etwas fehlt */
+      var root = document.getElementById('game-root');
+      if (root) {
+        var err = document.createElement('div');
+        err.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#ff6b57;font-family:monospace;padding:20px;text-align:center;z-index:99';
+        err.textContent = 'Fehler beim Start: ' + (e && e.message ? e.message : e);
+        root.appendChild(err);
+      }
+      if (window.console) console.error(e);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+
+</script>
+</body>
+</html>
